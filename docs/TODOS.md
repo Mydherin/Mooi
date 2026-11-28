@@ -21,7 +21,7 @@
 - [ ] Mejorar stt con Go (AllForOne)
 - [ ] Say how diff commits from main to previous release
 - [ ] Apply dnd in todos list with better pattern, about grabbing 1.5 secs in any place to enable in the row
-- [ ] Transiciones inexistentes y carga lenta entre tabs
+- [/] Transiciones inexistentes y carga lenta entre tabs
 - [x] Refactor mobile
 - [x] Support child sessions
 - [x] Auto restart cuando rate limit
