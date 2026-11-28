@@ -1,9 +1,13 @@
 import type { LucideIcon } from 'lucide-react';
+import type { ROUTES } from '@/app/routes';
+
+/** The top-level screens a menu leads to (no parameters). */
+export type SectionRoute = (typeof ROUTES)['projects' | 'sessions' | 'todos' | 'deployments' | 'backups' | 'account' | 'admin'];
 
 export interface AppNavLink {
   id: string;
   label: string;
-  to: string;
+  to: SectionRoute;
   icon: LucideIcon;
   /** Matches the path exactly, for a link whose path prefixes another one. */
   end?: boolean;

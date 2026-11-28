@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Outlet } from 'react-router-dom';
-import { warmUpScreens } from '@/app/screens';
+import { Outlet, useRouter } from '@tanstack/react-router';
+import { warmUpRoutes } from '@/app/navigation/warmUpRoutes';
 import { useAgentConnectionsSync } from '@/features/agents/hooks/useAgentConnectionsSync';
 import { useFactoriesSync } from '@/features/factory/hooks/useFactoriesSync';
 import { useGithubConnectionSync } from '@/features/github/hooks/useGithubConnectionSync';
@@ -8,8 +8,6 @@ import { useLiveChannelSync } from '@/features/live/hooks/useLiveChannelSync';
 import { useProjectsSync } from '@/features/projects/hooks/useProjectsSync';
 import { useRecipeMarketplacesSync } from '@/features/recipes/hooks/useRecipeMarketplacesSync';
 import { useImmersiveRoute } from '@/layouts/app/hooks/useImmersiveRoute';
-import { useRouteFadeFallback } from '@/layouts/app/hooks/useRouteFadeFallback';
-import { useScrollRestoration } from '@/layouts/app/hooks/useScrollRestoration';
 import { AppPageBar } from '@/layouts/app/page-bar/AppPageBar';
 import { AppSidebar } from '@/layouts/app/sidebar/AppSidebar';
 import { AppTabBar } from '@/layouts/app/tab-bar/AppTabBar';
@@ -36,18 +34,17 @@ const useShellSync = (): void => {
  * collapsible sidebar on the shell color and the content panel laid on it as a rounded sheet, under
  * a breadcrumb bar. Phones: a navigation bar over the top of the content, filled by each screen's
  * `PageHeader`, and a tab bar floating at the bottom (both hidden on immersive screens, the tab bar
- * also while typing). `main` is the one page scroller: its position is restored on Back, its
- * overscroll never reaches the shell, section switches swap it instantly and only pushes and pops
- * slide it (`view-transition-name: page`).
+ * also while typing). `main` is the one page scroller: the router restores its position per history
+ * entry (`data-scroll-restoration-id`), its overscroll never reaches the shell, and every screen
+ * change swaps its content at once while the new content settles in (`installScreenSettle`).
  */
 export const AppLayout = () => {
   useShellSync();
+  const router = useRouter();
   const main = useRef<HTMLElement>(null);
   const immersive = useImmersiveRoute();
   const desktop = useMediaQuery(DESKTOP_QUERY);
-  useScrollRestoration(main);
-  useRouteFadeFallback(main);
-  useEffect(warmUpScreens, []);
+  useEffect(() => warmUpRoutes(router), [router]);
   const phoneChrome = !desktop && !immersive;
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
   const chrome = useMemo<PageChrome>(() => {
@@ -70,8 +67,8 @@ export const AppLayout = () => {
         <div className="relative flex min-w-0 flex-1 flex-col lg:py-2 lg:pr-2">
           <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas lg:rounded-panel lg:border lg:border-line lg:shadow-raised">
             {desktop ? <AppTopBar /> : null}
-            <main ref={main} data-scroller
-              className={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-canvas pb-(--tab-bar-space) [view-transition-name:page]',
+            <main ref={main} data-scroller data-scroll-restoration-id="page"
+              className={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-canvas pb-(--tab-bar-space)',
                 phoneChrome && 'pt-(--bar-height)')}>
               <Outlet />
             </main>

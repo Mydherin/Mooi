@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { ChevronRight, CornerDownRight, Factory, GitBranch } from 'lucide-react';
-import { sessionPath } from '@/app/paths';
+import { sessionLink } from '@/app/paths';
 import { factoryRoleLabel } from '@/features/factory/lib/factoryRoleLabel';
 import { Badge } from '@/shared/components/data-display/Badge';
 import { SessionStatusBadge } from '@/features/sessions/components/SessionStatusBadge';
@@ -28,13 +28,13 @@ export const SessionListItem = ({ session, backLink, depth = 0 }: SessionListIte
   const indent = Math.min(depth, MAX_INDENT) * INDENT_REM;
 
   return (
-    <li className="relative min-w-0 bg-surface">
+    <li data-settle className="relative min-w-0 bg-surface">
       {depth > 0 ? (
         <span aria-hidden className="pointer-events-none absolute -top-px bottom-1/2 w-3 rounded-bl-lg border-b border-l border-brand/30"
           style={{ left: `${indent + 0.25}rem` }} />
       ) : null}
       <Link
-        to={sessionPath(session.projectId, session.id)}
+        {...sessionLink(session.projectId, session.id)}
         state={backLink ? backLinkState(backLink) : undefined}
         style={depth > 0 ? { paddingLeft: `${indent + 1.5}rem` } : undefined}
         className="flex min-h-16 items-center gap-3 py-3 pr-3 pl-4 outline-none active:bg-surface-2 focus-visible:bg-surface-2 hover-device:hover:bg-surface-2/60 sm:gap-4"

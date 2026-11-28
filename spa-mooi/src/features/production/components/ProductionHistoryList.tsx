@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { deploymentPath } from '@/app/paths';
+import { useNavigate } from '@tanstack/react-router';
+import { deploymentLink } from '@/app/paths';
 import type { Project } from '@/features/projects/types/Project';
 import { OperationStateBadge } from '@/features/production/components/operation/OperationStateBadge';
 import { OperationStateIcon } from '@/features/production/components/operation/OperationStateIcon';
@@ -24,7 +24,7 @@ const HistoryRow = memo(({ deployment, project, onOpen }: { deployment: Producti
     subtitle={<><span className="font-mono text-ink-muted">{deployment.releaseTag}</span> · {formatRelativeTime(deployment.startedAt)}
       {deployment.finishedAt ? ` · ${formatDuration(deployment.startedAt, deployment.finishedAt)}` : ''}</>}
     trailing={<OperationStateBadge state={deployment.state} className="max-sm:hidden" />}
-    swipeActions={project ? [{ id: 'open', label: 'Project', icon: ArrowUpRight, onSelect: () => navigate(deploymentPath(project.id)) }] : undefined} />;
+    swipeActions={project ? [{ id: 'open', label: 'Project', icon: ArrowUpRight, onSelect: () => navigate(deploymentLink(project.id)) }] : undefined} />;
 });
 HistoryRow.displayName = 'HistoryRow';
 

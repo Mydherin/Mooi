@@ -25,7 +25,7 @@ export const Alert = ({ tone = 'info', title, children, action, className }: Ale
   const { box, icon: Icon, ink } = tones[tone];
 
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'}
+    <div role={tone === 'danger' ? 'alert' : 'status'} data-settle
       className={cn('flex min-w-0 items-start gap-2.5 rounded-control border px-3.5 py-2.5 text-footnote', box, className)}>
       <Icon aria-hidden className={cn('mt-px size-4 shrink-0', ink)} />
       <div className="min-w-0 flex-1 break-words text-ink">

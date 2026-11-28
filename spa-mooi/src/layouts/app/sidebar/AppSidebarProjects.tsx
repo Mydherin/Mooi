@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { projectPath } from '@/app/paths';
+import { Link } from '@tanstack/react-router';
+import { projectLink } from '@/app/paths';
 import { Eyebrow } from '@/shared/components/data-display/Eyebrow';
 import { Initials } from '@/shared/components/data-display/Initials';
 import { useProjectsStore } from '@/stores/projectsStore';
@@ -17,7 +17,7 @@ export const AppSidebarProjects = () => {
       <Eyebrow className="px-2.5">Recent projects</Eyebrow>
       <div className="mt-2 flex flex-col gap-0.5">
         {recent.map((project) => (
-          <Link key={project.id} to={projectPath(project.id)}
+          <Link key={project.id} {...projectLink(project.id)}
             className="group/project flex h-9 items-center gap-2.5 rounded-control px-2.5 text-footnote font-medium text-ink-muted transition-colors duration-150 hover-device:hover:bg-surface/60 hover-device:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             <Initials value={project.name} size="sm" />
             <span className="truncate">{project.name}</span>

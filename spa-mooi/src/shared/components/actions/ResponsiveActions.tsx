@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import type { ActionItem } from '@/shared/components/actions/ActionItem';
 import { Button } from '@/shared/components/actions/Button';
 import { Menu } from '@/shared/components/overlays/menu/Menu';
@@ -18,7 +18,7 @@ const InlineAction = ({ action }: { action: ActionItem }) => {
   const variant = action.variant ?? 'secondary';
   if (action.to && !action.disabled) {
     return (
-      <Link to={action.to} state={action.linkState} className={buttonStyles(variant, 'sm')}>
+      <Link {...action.to} className={buttonStyles(variant, 'sm')}>
         {Icon ? <Icon aria-hidden className="size-4" /> : null}{action.label}
       </Link>
     );

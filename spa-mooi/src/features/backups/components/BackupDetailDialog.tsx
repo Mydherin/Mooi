@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
+import type { AppLink } from '@/shared/router/AppLink';
 import { ArchiveRestore, ArrowUpRight, FlaskConical, ShieldCheck, Trash2 } from 'lucide-react';
 import { fetchBackupDetail } from '@/features/backups/api/backupHistoryApi';
 import { backupOperationLabel } from '@/features/backups/lib/backupOperationLabel';
@@ -25,7 +26,7 @@ interface BackupDetailDialogProps {
   backup: Backup;
   projectName: string;
   /** Shown from the cross-project history: leads to the project's backup screen. */
-  projectTo?: string;
+  projectTo?: AppLink;
   onClose: () => void;
   onVerify?: () => void;
   onRestore?: () => void;
@@ -56,7 +57,7 @@ export const BackupDetailDialog = ({ backup, projectName, projectTo, onClose, on
     description={`Release ${backup.releaseTag}${backup.finishedAt ? ` · took ${formatDuration(backup.startedAt, backup.finishedAt)}` : ''}`}
     footer={<>
       {onDelete ? <Button variant="ghost" icon={Trash2} onClick={onDelete} className="text-danger sm:mr-auto">Delete backup</Button> : null}
-      {projectTo ? <Link to={projectTo} className={buttonStyles('secondary', 'md')}><ArrowUpRight aria-hidden className="size-4" />Open project</Link> : null}
+      {projectTo ? <Link {...projectTo} className={buttonStyles('secondary', 'md')}><ArrowUpRight aria-hidden className="size-4" />Open project</Link> : null}
       {onVerify ? <Button variant="secondary" icon={FlaskConical} onClick={onVerify}>Verify</Button> : null}
       {onRestore ? <Button variant="brand" icon={ArchiveRestore} onClick={onRestore}>Restore</Button> : null}
     </>}>

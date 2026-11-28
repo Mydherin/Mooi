@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@tanstack/react-router';
 import { DatabaseBackup, KeyRound, Rocket, SlidersHorizontal, Trash2, X } from 'lucide-react';
-import { deploymentPath } from '@/app/paths';
+import { deploymentLink } from '@/app/paths';
 import { ROUTES } from '@/app/routes';
 import { useAgentConnections } from '@/features/agents/hooks/useAgentConnections';
 import {
@@ -52,8 +52,8 @@ const TAB_IDS: readonly OperationTab[] = ['overview', 'chat', 'console', 'files'
 
 /** One project's backups; resolves the project first. */
 export const ProjectBackupPage = () => {
-  const { projectId } = useParams();
-  const back = useBackLink({ to: ROUTES.backups, label: 'Backups' });
+  const { projectId } = useParams({ strict: false });
+  const back = useBackLink({ link: { to: ROUTES.backups }, label: 'Backups' });
   return <OperationProjectGate projectId={projectId} back={back}>{(project) => <BackupScreen key={project.id} project={project} back={back} />}</OperationProjectGate>;
 };
 
@@ -149,7 +149,7 @@ const BackupScreen = ({ project, back }: { project: Project; back: BackLink }) =
       loading: busy || running, disabled: running || !deployedRelease, onSelect: requestBackup }] : []),
     { id: 'variables', label: 'Environment variables', icon: KeyRound, onSelect: () => setEnvironmentOpen(true) },
     ...(configured ? [{ id: 'reconfigure', label: 'Change backups', icon: SlidersHorizontal, disabled: running, onSelect: () => openAgent('update') }] : []),
-    { id: 'production', label: 'Production deployment', icon: Rocket, to: deploymentPath(project.id) },
+    { id: 'production', label: 'Production deployment', icon: Rocket, to: deploymentLink(project.id) },
     { id: 'delete', label: 'Delete configuration', icon: Trash2, destructive: true, disabled: !configured || running, onSelect: () => setDeleteOpen(true) },
   ];
   const actionable = (backup: Backup) => Boolean(overview?.active) && !running && !busy && backup.state === 'succeeded';

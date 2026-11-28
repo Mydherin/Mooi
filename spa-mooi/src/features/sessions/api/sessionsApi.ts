@@ -18,7 +18,7 @@ import { apiErrorMessage } from '@/shared/utils/apiErrorMessage';
 const sessionsPath = (projectId?: string) =>
   projectId ? `/sessions?projectId=${encodeURIComponent(projectId)}` : '/sessions';
 const workspacesPath = (projectId: string) => `/sessions/workspaces?projectId=${encodeURIComponent(projectId)}`;
-const sessionPath = (sessionId: string) => `/sessions/${sessionId}`;
+const sessionLink = (sessionId: string) => `/sessions/${sessionId}`;
 const messagesPath = (sessionId: string) => `/sessions/${sessionId}/messages`;
 const imagePath = (sessionId: string, imageId: string) => `/sessions/${sessionId}/images/${imageId}`;
 const configurationPath = (sessionId: string) => `/sessions/${sessionId}/configuration`;
@@ -52,7 +52,7 @@ export const fetchSessions = async (projectId?: string): Promise<Session[]> => {
 };
 
 export const fetchSession = async (sessionId: string): Promise<Session> => {
-  const response = await sessionsFetch(sessionPath(sessionId));
+  const response = await sessionsFetch(sessionLink(sessionId));
 
   if (!response.ok) {
     throw new Error(await apiErrorMessage(response, 'Could not load this session.'));
@@ -76,7 +76,7 @@ export const createSession = async (request: CreateSessionRequest): Promise<Sess
 };
 
 export const closeSession = async (sessionId: string): Promise<void> => {
-  const response = await sessionsFetch(sessionPath(sessionId), { method: 'DELETE' });
+  const response = await sessionsFetch(sessionLink(sessionId), { method: 'DELETE' });
 
   if (!response.ok) {
     throw new Error(await apiErrorMessage(response, 'Could not close this session.'));
@@ -259,13 +259,13 @@ export const fetchSessionProvider = async (provider: string, connectionId: strin
 };
 
 export const startDeployment = async (sessionId: string): Promise<DeploymentSnapshot> => {
-  const response = await sessionsFetch(`${sessionPath(sessionId)}/deployment/start`, { method: 'POST' });
+  const response = await sessionsFetch(`${sessionLink(sessionId)}/deployment/start`, { method: 'POST' });
   if (!response.ok) throw new Error(await apiErrorMessage(response, 'Could not start the deployment.'));
   return (await response.json()) as DeploymentSnapshot;
 };
 
 export const changeDeploymentSetup = async (sessionId: string, instructions: string): Promise<DeploymentSnapshot> => {
-  const response = await sessionsFetch(`${sessionPath(sessionId)}/deployment/setup`, {
+  const response = await sessionsFetch(`${sessionLink(sessionId)}/deployment/setup`, {
     method: 'POST',
     headers: jsonHeaders,
     body: JSON.stringify({ instructions }),
@@ -275,7 +275,7 @@ export const changeDeploymentSetup = async (sessionId: string, instructions: str
 };
 
 export const stopDeployment = async (sessionId: string): Promise<DeploymentSnapshot> => {
-  const response = await sessionsFetch(`${sessionPath(sessionId)}/deployment/stop`, { method: 'POST' });
+  const response = await sessionsFetch(`${sessionLink(sessionId)}/deployment/stop`, { method: 'POST' });
   if (!response.ok) throw new Error(await apiErrorMessage(response, 'Could not stop the deployment.'));
   return (await response.json()) as DeploymentSnapshot;
 };
@@ -287,13 +287,13 @@ export const fetchWorkspaces = async (projectId: string): Promise<WorkspaceOverv
 };
 
 export const checkMerge = async (sessionId: string): Promise<MergeResult> => {
-  const response = await sessionsFetch(`${sessionPath(sessionId)}/merge/check`, { method: 'POST' });
+  const response = await sessionsFetch(`${sessionLink(sessionId)}/merge/check`, { method: 'POST' });
   if (!response.ok) throw new Error(await apiErrorMessage(response, 'Could not check the merge.'));
   return (await response.json()) as MergeResult;
 };
 
 export const mergeSession = async (sessionId: string, message: string): Promise<MergeResult> => {
-  const response = await sessionsFetch(`${sessionPath(sessionId)}/merge`, {
+  const response = await sessionsFetch(`${sessionLink(sessionId)}/merge`, {
     method: 'POST',
     headers: jsonHeaders,
     body: JSON.stringify({ message }),
@@ -303,7 +303,7 @@ export const mergeSession = async (sessionId: string, message: string): Promise<
 };
 
 export const resolveMergeConflicts = async (sessionId: string): Promise<SendMessageResponse> => {
-  const response = await sessionsFetch(`${sessionPath(sessionId)}/merge/resolve`, { method: 'POST' });
+  const response = await sessionsFetch(`${sessionLink(sessionId)}/merge/resolve`, { method: 'POST' });
   if (!response.ok) throw new Error(await apiErrorMessage(response, 'Could not start resolving the conflicts.'));
   return (await response.json()) as SendMessageResponse;
 };

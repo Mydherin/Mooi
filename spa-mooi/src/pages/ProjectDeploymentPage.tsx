@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@tanstack/react-router';
 import { Activity, ExternalLink, KeyRound, Rocket, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { ROUTES } from '@/app/routes';
 import { useAgentConnections } from '@/features/agents/hooks/useAgentConnections';
@@ -59,8 +59,8 @@ const HEALTH_VIEWS: Record<ProductionHealthState, { label: string; tone: 'neutra
 
 /** One project's production; resolves the project first. */
 export const ProjectDeploymentPage = () => {
-  const { projectId } = useParams();
-  const back = useBackLink({ to: ROUTES.deployments, label: 'Deployments' });
+  const { projectId } = useParams({ strict: false });
+  const back = useBackLink({ link: { to: ROUTES.deployments }, label: 'Deployments' });
   return <OperationProjectGate projectId={projectId} back={back}>{(project) => <ProductionScreen key={project.id} project={project} back={back} />}</OperationProjectGate>;
 };
 

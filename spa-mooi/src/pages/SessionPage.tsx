@@ -1,6 +1,6 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { Compass } from 'lucide-react';
-import { projectPath } from '@/app/paths';
+import { projectLink } from '@/app/paths';
 import { ROUTES } from '@/app/routes';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import { findProject } from '@/features/projects/lib/findProject';
@@ -19,7 +19,7 @@ import { buttonStyles } from '@/shared/styles/buttonStyles';
 import { useSessionsStore } from '@/stores/sessionsStore';
 
 export const SessionPage = () => {
-  const { projectId, sessionId } = useParams();
+  const { projectId, sessionId } = useParams({ strict: false });
   const navigate = useNavigate();
   const { projects, status: projectsStatus } = useProjects();
   const project = findProject(projects, projectId);
@@ -47,7 +47,7 @@ export const SessionPage = () => {
   useSessionStream(sessionId);
   const { close, busy: closing, actionError: closeError } = useProjectSessions(projectId);
   const transcript = useSessionsStore((state) => (sessionId ? state.byId[sessionId] : undefined));
-  const back = useBackLink(project ? { to: projectPath(project.id), label: project.name } : { to: ROUTES.projects, label: 'projects' });
+  const back = useBackLink(project ? { link: projectLink(project.id), label: project.name } : { link: { to: ROUTES.projects }, label: 'projects' });
 
   if (!project || !session) {
     const stillLoading = projectsStatus === 'loading' || projectsStatus === 'idle' || sessionLoading;
@@ -68,7 +68,7 @@ export const SessionPage = () => {
           title="Session not found"
           description={sessionError ?? 'This session is not part of your workspace.'}
         >
-          <Link to={back.to} className={buttonStyles('secondary', 'md')}>
+          <Link {...back.link} className={buttonStyles('secondary', 'md')}>
             Back to {back.label}
           </Link>
         </EmptyState>
@@ -83,7 +83,7 @@ export const SessionPage = () => {
   const deployEnabled = deploymentAvailable(project, session.deployment);
 
   const handleClose = () => close(session.id).then((closed) => {
-    if (closed) navigate(back.to, { replace: true });
+    if (closed) navigate({ ...back.link, replace: true });
     return closed;
   });
 
@@ -108,7 +108,7 @@ export const SessionPage = () => {
               <p className="mt-1 break-words text-sm text-ink-muted">{session.detail ?? 'Your conversation is available below. Start a new session to continue.'}</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link to={back.to} className={buttonStyles('secondary', 'sm')}>Back to {back.label}</Link>
+              <Link {...back.link} className={buttonStyles('secondary', 'sm')}>Back to {back.label}</Link>
             </div>
           </div>
         </div>

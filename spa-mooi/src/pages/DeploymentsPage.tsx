@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@tanstack/react-router';
 import { FolderGit2, History, Rocket, SearchX } from 'lucide-react';
-import { deploymentPath } from '@/app/paths';
+import { deploymentLink } from '@/app/paths';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import { deleteProductionDeployment } from '@/features/production/api/productionApi';
 import { ProductionDeploymentDetailDialog } from '@/features/production/components/ProductionDeploymentDetailDialog';
@@ -78,8 +78,8 @@ export const DeploymentsPage = () => {
 
       {selected ? <ProductionDeploymentDetailDialog key={selected.operationId} deployment={selected}
         projectName={projectById.get(selected.projectId)?.name ?? 'Removed project'} onClose={() => setSelected(null)}
-        projectTo={projectById.has(selected.projectId) ? deploymentPath(selected.projectId) : undefined}
-        onFix={projectById.has(selected.projectId) ? () => navigate(deploymentPath(selected.projectId)) : undefined}
+        projectTo={projectById.has(selected.projectId) ? deploymentLink(selected.projectId) : undefined}
+        onFix={projectById.has(selected.projectId) ? () => navigate(deploymentLink(selected.projectId)) : undefined}
         onDelete={async () => {
           await deleteProductionDeployment(selected.projectId, selected.operationId);
           history.remove(selected.operationId);

@@ -1,6 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
-import { sectionSwitchState } from '@/app/navigation/navigationDirection';
+import { Link } from '@tanstack/react-router';
 import type { AppNavLink } from '@/layouts/app/types/AppNavLink';
 import { cn } from '@/shared/utils/cn';
 import { formatCount } from '@/shared/utils/formatCount';
@@ -30,7 +29,8 @@ export const tabItemClass = (active: boolean): string => cn(itemClass, active ? 
 
 export const AppTabBarItem = ({ link }: AppTabBarItemProps) => {
   return (
-    <NavLink to={link.to} end={link.end} state={sectionSwitchState} className={({ isActive }) => tabItemClass(isActive)}
+    <Link to={link.to} activeOptions={{ exact: link.end, includeSearch: false }}
+      activeProps={{ className: tabItemClass(true) }} inactiveProps={{ className: tabItemClass(false) }}
       aria-label={link.attention ? `${link.label}, ${link.attention} waiting for you` : link.tabLabel ? link.label : undefined}>
       {({ isActive }) => (
         <>
@@ -39,6 +39,6 @@ export const AppTabBarItem = ({ link }: AppTabBarItemProps) => {
           {link.attention ? <TabBadge count={link.attention} /> : null}
         </>
       )}
-    </NavLink>
+    </Link>
   );
 };

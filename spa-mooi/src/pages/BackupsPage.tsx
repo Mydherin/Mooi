@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { DatabaseBackup, FolderGit2, History, SearchX } from 'lucide-react';
-import { backupPath } from '@/app/paths';
+import { backupLink } from '@/app/paths';
 import { BackupDetailDialog } from '@/features/backups/components/BackupDetailDialog';
 import { BackupHistoryList } from '@/features/backups/components/BackupHistoryList';
 import { BackupProjectCard } from '@/features/backups/components/BackupProjectCard';
@@ -76,7 +76,7 @@ export const BackupsPage = () => {
 
       {selected ? <BackupDetailDialog key={selected.id} backup={selected}
         projectName={projectById.get(selected.projectId)?.name ?? 'Removed project'} onClose={() => setSelected(null)}
-        projectTo={projectById.has(selected.projectId) ? backupPath(selected.projectId) : undefined} /> : null}
+        projectTo={projectById.has(selected.projectId) ? backupLink(selected.projectId) : undefined} /> : null}
     </Page>
   );
 };

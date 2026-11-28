@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useRouterState } from '@tanstack/react-router';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { ROUTES } from '@/app/routes';
 import { AppAccountMenu } from '@/layouts/app/account/AppAccountMenu';
@@ -26,7 +26,7 @@ export const AppSidebar = ({ className }: AppSidebarProps) => {
   const links = useNavLinks();
   const collapsed = useSidebarStore((state) => state.collapsed);
   const toggle = useSidebarStore((state) => state.toggleCollapsed);
-  const { pathname } = useLocation();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const nav = useRef<HTMLElement>(null);
   const surface = useRef<HTMLSpanElement>(null);
   useSlidingIndicator(nav, surface, 'a[aria-current="page"]', `${pathname}|${collapsed}|${links.length}`);

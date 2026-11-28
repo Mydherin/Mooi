@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
-import { projectPath } from '@/app/paths';
+import { projectLink } from '@/app/paths';
 import { SessionListItem } from '@/features/sessions/components/SessionListItem';
 import { sessionTree } from '@/features/sessions/lib/sessionTree';
 import type { SessionGroup } from '@/features/sessions/types/SessionGroup';
@@ -18,7 +18,7 @@ interface SessionGroupSectionProps {
 export const SessionGroupSection = ({ group, backLink }: SessionGroupSectionProps) => (
   <section aria-label={group.projectName} className="flex min-w-0 flex-col gap-1.5">
     <div className="flex min-h-11 items-center justify-between gap-3 px-1">
-      <Link to={projectPath(group.projectId)}
+      <Link {...projectLink(group.projectId)}
         className="group inline-flex min-h-11 min-w-0 items-center gap-2.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
         <Initials value={group.projectName} size="sm" />
         <span className="truncate text-callout font-semibold text-ink">{group.projectName}</span>

@@ -1,5 +1,5 @@
 import { Bot, Clock, Cpu, FolderGit2, GitBranch, GitFork, Layers, Target } from 'lucide-react';
-import { projectPath, sessionPath } from '@/app/paths';
+import { projectLink, sessionLink } from '@/app/paths';
 import type { Project } from '@/features/projects/types/Project';
 import { SessionAccountIdentity } from '@/features/sessions/components/SessionAccountIdentity';
 import { SessionLiveStatus } from '@/features/sessions/components/SessionLiveStatus';
@@ -28,12 +28,12 @@ const LinkedSessionsGroup = ({ session }: { session: Session }) => {
       {session.origin ? (
         <ListRow title={origin?.title || session.origin.branch} subtitle={`Opened this session${origin?.title ? ` · ${session.origin.branch}` : ''}`}
           leading={<GitFork aria-hidden className="size-4.5 text-ink-subtle" />}
-          to={origin ? sessionPath(origin.projectId, origin.id) : undefined} trailing={<SessionLiveStatus session={origin} />} />
+          to={origin ? sessionLink(origin.projectId, origin.id) : undefined} trailing={<SessionLiveStatus session={origin} />} />
       ) : null}
       {opened.map((child) => (
         <ListRow key={child.id} title={child.title || child.branch} subtitle={child.title ? child.branch : 'Opened by this session'}
           leading={<GitBranch aria-hidden className="size-4.5 text-ink-subtle" />}
-          to={sessionPath(child.projectId, child.id)} trailing={<SessionLiveStatus session={child} />} />
+          to={sessionLink(child.projectId, child.id)} trailing={<SessionLiveStatus session={child} />} />
       ))}
     </ListGroup>
   );
@@ -69,7 +69,7 @@ export const SessionDetailsSheet = ({ open, onClose, project, session }: Session
 
       <ListGroup>
         <ListRow title={project.name} subtitle="Open the project" leading={<Layers aria-hidden className="size-4.5 text-ink-subtle" />}
-          to={projectPath(project.id)} />
+          to={projectLink(project.id)} />
       </ListGroup>
     </div>
   </Sheet>

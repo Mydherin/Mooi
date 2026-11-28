@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
 import { MessagesSquare, Plus, RefreshCw, Search } from 'lucide-react';
 import { ROUTES } from '@/app/routes';
 import { useLiveStatus } from '@/features/live/hooks/useLiveStatus';
@@ -21,10 +20,12 @@ import { PageHeader } from '@/shared/components/layout/PageHeader';
 import { PageSection } from '@/shared/components/layout/PageSection';
 import { EmptyState } from '@/shared/components/feedback/EmptyState';
 import { Tabs } from '@/shared/components/navigation/Tabs';
+import { useTabParam } from '@/shared/components/navigation/useTabParam';
 import type { BackLink } from '@/shared/types/BackLink';
 import { useSessionsStore } from '@/stores/sessionsStore';
 
 const FILTER_PARAM = 'filter';
+const FILTER_IDS = SESSION_FILTERS.map(({ id }) => id);
 
 const SessionsSkeleton = () => (
   <div aria-busy className="flex flex-col gap-6">
@@ -45,12 +46,14 @@ export const SessionsPage = () => {
   const allSessions = useSessionsStore((state) => state.sessions);
   const sessions = useMemo(() => allSessions.filter((session) => session.kind === 'session'), [allSessions]);
   const { loading, error, reconnect: reload } = useLiveStatus();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [filterId, setFilterId] = useTabParam(FILTER_IDS, 'all', FILTER_PARAM);
   const [query, setQuery] = useState('');
   const [newSessionOpen, setNewSessionOpen] = useState(false);
-  const { search } = useLocation();
-  const backLink: BackLink = useMemo(() => ({ to: `${ROUTES.sessions}${search}`, label: 'Sessions' }), [search]);
-  const filter = sessionFilter(searchParams.get(FILTER_PARAM));
+  const filter = sessionFilter(filterId);
+  const backLink: BackLink = useMemo(() => ({
+    link: { to: ROUTES.sessions, search: filterId === 'all' ? {} : { [FILTER_PARAM]: filterId } },
+    label: 'Sessions',
+  }), [filterId]);
 
   const searched = useMemo(() => sessions.filter((session) => matchesSessionQuery(session, query)), [sessions, query]);
   const groups = useMemo(
@@ -58,8 +61,7 @@ export const SessionsPage = () => {
     [searched, filter, projects],
   );
 
-  const handleFilterChange = (next: string) =>
-    setSearchParams(next === SESSION_FILTERS[0].id ? {} : { [FILTER_PARAM]: next }, { replace: true });
+  const handleFilterChange = (next: string) => setFilterId(sessionFilter(next).id);
 
   const showAll = () => {
     setQuery('');

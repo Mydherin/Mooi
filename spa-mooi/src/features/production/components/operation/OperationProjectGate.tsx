@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { Compass } from 'lucide-react';
 import type { Project } from '@/features/projects/types/Project';
 import { Skeleton } from '@/shared/components/feedback/Skeleton';
@@ -36,7 +36,7 @@ export const OperationProjectGate = ({ projectId, back, children }: OperationPro
           <Skeleton className="h-44 rounded-panel" />
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-22 rounded-card" />)}</div>
         </div> : <EmptyState icon={Compass} title="Project not found" description="This project is not part of your workspace, or it was removed.">
-          <Link to={back.to} className={buttonStyles('secondary', 'md')}>Back to {back.label}</Link>
+          <Link {...back.link} className={buttonStyles('secondary', 'md')}>Back to {back.label}</Link>
         </EmptyState>}
       </div>
     </div>

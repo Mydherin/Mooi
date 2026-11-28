@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { ArrowRight, ExternalLink, GitBranch, GitCommitHorizontal } from 'lucide-react';
-import { sessionPath } from '@/app/paths';
+import { sessionLink } from '@/app/paths';
 import { SessionStatusBadge } from '@/features/sessions/components/SessionStatusBadge';
 import type { ProjectWorkspace } from '@/features/sessions/types/ProjectWorkspace';
 import { previewUrl } from '@/features/sessions/lib/previewUrl';
@@ -31,7 +31,7 @@ export const WorkspaceCard = ({ projectId, workspace, previewsEnabled, linked = 
       <div className="flex min-w-0 items-start gap-3">
         <div className="min-w-0 flex-1">
           {linked ? (
-            <Link to={sessionPath(projectId, workspace.sessionId)}
+            <Link {...sessionLink(projectId, workspace.sessionId)}
               className="group inline-flex max-w-full items-center gap-1.5 rounded text-callout font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
               <GitBranch aria-hidden className="size-3.5 shrink-0 text-ink-subtle" />
               <TruncatedText text={workspace.branch} mono />

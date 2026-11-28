@@ -107,8 +107,10 @@
   --duration-indicator: 500ms;
   --ease-indicator: linear(0, 0.067, 0.213, 0.382, 0.541, 0.677, 0.785, 0.866, 0.922, 0.961, 0.985, 0.999, 1.006, 1.009,
     1.009, 1.008, 1.007, 1.005, 1.004, 1.003, 1.002, 1.001, 1.001, 1, 1, 1);
-  /* The app's first content arriving once, under a shell that is already still (see `[data-enter]`). */
-  --duration-enter: 420ms;
+  /* A screen's blocks landing as it arrives (`settleScreen`): a spring of damping 34 and stiffness 520
+     (mass 1), sampled every 20 ms over its 360 ms, with a hint of overshoot. */
+  --ease-settle: linear(0, 0.083, 0.26, 0.46, 0.642, 0.787, 0.892, 0.961, 1.002, 1.022, 1.029, 1.029, 1.024, 1.018,
+    1.012, 1.008, 1.004, 1.002, 1);
 }
 
 @media (min-width: 640px) {

@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { DatabaseBackup, KeyRound, MessagesSquare, Rocket, Sparkles, Terminal } from 'lucide-react';
-import { deploymentPath } from '@/app/paths';
+import { deploymentLink } from '@/app/paths';
 import { BACKUP_STAGE_VIEWS } from '@/features/backups/lib/backupStageView';
 import type { BackupStage } from '@/features/backups/types/BackupStage';
 import { OperationStatusCard } from '@/features/production/components/operation/OperationStatusCard';
@@ -41,7 +41,7 @@ export const BackupHero = ({ projectId, stage, hasChat, missingVariables, deploy
       description={blocked ? `${missingVariables} required environment ${missingVariables === 1 ? 'variable is' : 'variables are'} missing. Set ${missingVariables === 1 ? 'it' : 'them'} before backing up.`
         : operational && !deployedRelease ? 'Nothing runs in production right now. Deploy a release before creating backups.' : view.description}
       actions={<>
-        {stage === 'undeployed' ? <Link to={deploymentPath(projectId)} className={buttonStyles('brand', 'lg')}><Rocket aria-hidden className="size-4.5" />Go to deployment</Link> : null}
+        {stage === 'undeployed' ? <Link {...deploymentLink(projectId)} className={buttonStyles('brand', 'lg')}><Rocket aria-hidden className="size-4.5" />Go to deployment</Link> : null}
         {stage === 'unconfigured' ? <Button variant="brand" size="lg" icon={DatabaseBackup} onClick={onSetup}>Set up backups</Button> : null}
         {stage === 'preparing' ? <Button variant="brand" size="lg" icon={MessagesSquare} onClick={onOpenChat}>Continue in chat</Button> : null}
         {stage === 'running' ? <Button variant="brand" size="lg" icon={Terminal} onClick={onOpenConsole}>Watch the console</Button> : null}

@@ -1,7 +1,7 @@
 import { useId, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, ChevronRight, ExternalLink, RefreshCw } from 'lucide-react';
-import { projectPath } from '@/app/paths';
+import { projectLink } from '@/app/paths';
 import type { Project } from '@/features/projects/types/Project';
 import { TodoListEditor } from '@/features/todos/components/TodoListEditor';
 import { TodoProgressBar } from '@/features/todos/components/TodoProgressBar';
@@ -81,7 +81,7 @@ export const ProjectTodosSection = ({ project, expanded, onToggle }: ProjectTodo
             </span>
           ) : null}
         </button>
-        <Link to={`${projectPath(project.id)}?tab=todos`} aria-label={`Open ${project.name}`} title="Open project" className={headerAction}>
+        <Link {...projectLink(project.id, { tab: 'todos' })} aria-label={`Open ${project.name}`} title="Open project" className={headerAction}>
           <ArrowUpRight className="size-4" />
         </Link>
       </div>

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { ROUTES } from '@/app/routes';
 import { AgentAccountSelect } from '@/features/agents/components/AgentAccountSelect';
 import { AgentAdapterSelect } from '@/features/sessions/components/AgentAdapterSelect';
@@ -22,7 +22,7 @@ export const AgentModelFields = ({ choice, onLeave }: AgentModelFieldsProps) => 
   if (connections.length === 0) {
     return (
       <Alert tone="warning" title="Add an agent account first"
-        action={<Link to={`${ROUTES.account}?tab=agents`} onClick={onLeave} className={buttonStyles('secondary', 'sm')}>Add account</Link>}>
+        action={<Link to={ROUTES.account} search={{ tab: 'agents' }} onClick={onLeave} className={buttonStyles('secondary', 'sm')}>Add account</Link>}>
         A session needs a Claude or Codex account to run.
       </Alert>
     );

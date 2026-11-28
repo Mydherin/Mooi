@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { MessagesSquare, RotateCcw, SquareArrowOutUpRight } from 'lucide-react';
-import { sessionPath } from '@/app/paths';
+import { sessionLink } from '@/app/paths';
 import { PlatformChatPanel } from '@/features/platform/components/PlatformChatPanel';
 import type { Session } from '@/features/sessions/types/Session';
 import { Button } from '@/shared/components/actions/Button';
@@ -25,7 +25,7 @@ export const FactoryChatCard = ({ projectId, title, chat, onOpenChat, className 
       <MessagesSquare className="size-4 shrink-0 text-ink-subtle" />
       <span className="min-w-0 flex-1 truncate text-footnote font-semibold text-ink">{title}</span>
       {chat ? (
-        <Link to={sessionPath(projectId, chat.id)} className={buttonStyles('ghost', 'sm', 'h-8 px-2.5')}
+        <Link {...sessionLink(projectId, chat.id)} className={buttonStyles('ghost', 'sm', 'h-8 px-2.5')}
           title="Open as a session, with its changes and trace">
           <SquareArrowOutUpRight className="size-3.5" /><span className="max-sm:sr-only">Open</span>
         </Link>

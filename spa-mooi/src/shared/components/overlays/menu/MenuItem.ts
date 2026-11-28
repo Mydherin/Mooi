@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import type { AppLink } from '@/shared/router/AppLink';
 
 export interface MenuItem {
   id: string;
@@ -18,8 +19,7 @@ export interface MenuItem {
   /** Keeps the menu open after selecting, for toggles. */
   keepOpen?: boolean;
   /** An in-app destination: the item is a link (new tab works on desktop). */
-  to?: string;
-  linkState?: unknown;
+  to?: AppLink;
   /** An external URL, opened in a new tab. */
   href?: string;
   onSelect?: () => void;

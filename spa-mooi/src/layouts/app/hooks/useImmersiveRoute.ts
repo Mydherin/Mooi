@@ -1,6 +1,5 @@
-import { useMatches } from 'react-router-dom';
-import type { RouteHandle } from '@/shared/types/RouteHandle';
+import { useMatches } from '@tanstack/react-router';
 
-/** True when the current screen is a full-screen tool that owns its header (see `RouteHandle`). */
+/** True when the current screen is a full-screen tool that owns its header (`staticData.immersive`). */
 export const useImmersiveRoute = (): boolean =>
-  useMatches().some((match) => (match.handle as RouteHandle | undefined)?.immersive === true);
+  useMatches({ select: (matches) => matches.some((match) => match.staticData.immersive === true) });

@@ -1,8 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import type { MenuItem } from '@/shared/components/overlays/menu/MenuItem';
 import { useDrag } from '@/shared/gestures/useDrag';
+import type { AppLink } from '@/shared/router/AppLink';
 import { cn } from '@/shared/utils/cn';
 
 interface ListRowProps {
@@ -13,8 +14,7 @@ interface ListRowProps {
   trailing?: ReactNode;
   /** Shows a chevron: the row leads somewhere. On by default for `to`. */
   chevron?: boolean;
-  to?: string;
-  linkState?: unknown;
+  to?: AppLink;
   onClick?: () => void;
   disabled?: boolean;
   destructive?: boolean;
@@ -26,7 +26,7 @@ interface ListRowProps {
 const ACTION_WIDTH = 76;
 
 /** One row of a `ListGroup`: leading, a title over a subtitle, trailing, and a chevron when it navigates. */
-export const ListRow = ({ title, subtitle, leading, trailing, chevron, to, linkState, onClick, disabled = false, destructive = false,
+export const ListRow = ({ title, subtitle, leading, trailing, chevron, to, onClick, disabled = false, destructive = false,
   swipeActions, className }: ListRowProps) => {
   const content = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
@@ -68,7 +68,7 @@ export const ListRow = ({ title, subtitle, leading, trailing, chevron, to, linkS
     disabled && 'pointer-events-none opacity-50');
 
   return (
-    <li className={cn('relative min-w-0 overflow-hidden', className)}>
+    <li data-settle className={cn('relative min-w-0 overflow-hidden', className)}>
       {swipeActions?.length ? (
         <div aria-hidden={!revealed} className="absolute inset-y-0 right-0 flex">
           {swipeActions.map((action) => {
@@ -85,7 +85,7 @@ export const ListRow = ({ title, subtitle, leading, trailing, chevron, to, linkS
         </div>
       ) : null}
       <div ref={content} onPointerDown={swipe.onPointerDown} className={cn('relative', actionsWidth > 0 && 'touch-pan-y')}>
-        {to && !disabled ? <Link to={to} state={linkState} className={rowClass}>{body}</Link>
+        {to && !disabled ? <Link {...to} className={rowClass}>{body}</Link>
           : onClick ? <button type="button" onClick={onClick} disabled={disabled} className={rowClass}>{body}</button>
             : <div className={rowClass}>{body}</div>}
       </div>

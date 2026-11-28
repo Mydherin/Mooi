@@ -1,5 +1,5 @@
 import { GitBranch, GitBranchPlus } from 'lucide-react';
-import { sessionPath } from '@/app/paths';
+import { sessionLink } from '@/app/paths';
 import { SessionLiveStatus } from '@/features/sessions/components/SessionLiveStatus';
 import { useLinkedSessions } from '@/features/sessions/hooks/useLinkedSessions';
 import type { Session } from '@/features/sessions/types/Session';
@@ -15,7 +15,7 @@ const linkedItem = (session: Session): MenuItem => ({
   label: session.title || session.branch,
   description: session.title ? session.branch : undefined,
   icon: GitBranch,
-  to: sessionPath(session.projectId, session.id),
+  to: sessionLink(session.projectId, session.id),
   trailing: <SessionLiveStatus session={session} />,
 });
 

@@ -1,5 +1,4 @@
-import { NavLink } from 'react-router-dom';
-import { sectionSwitchState } from '@/app/navigation/navigationDirection';
+import { Link } from '@tanstack/react-router';
 import type { AppNavLink } from '@/layouts/app/types/AppNavLink';
 import { Tooltip } from '@/shared/components/overlays/tooltip/Tooltip';
 import { cn } from '@/shared/utils/cn';
@@ -14,18 +13,15 @@ interface AppSidebarItemProps {
 export const AppSidebarItem = ({ link, collapsed }: AppSidebarItemProps) => {
   const Icon = link.icon;
   const item = (
-    <NavLink
+    <Link
       to={link.to}
-      end={link.end}
-      state={sectionSwitchState}
+      activeOptions={{ exact: link.end, includeSearch: false }}
       aria-label={collapsed ? link.label : undefined}
-      className={({ isActive }) =>
-        cn(
-          'group/nav relative flex h-9 w-full items-center gap-2.5 rounded-control px-2.5 text-footnote font-medium transition-[background-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
-          collapsed && 'justify-center px-0',
-          isActive ? 'text-ink' : 'text-ink-muted hover-device:hover:bg-surface/60 hover-device:hover:text-ink',
-        )
-      }
+      className={cn(
+        'group/nav relative flex h-9 w-full items-center gap-2.5 rounded-control px-2.5 text-footnote font-medium transition-[background-color,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
+        collapsed && 'justify-center px-0',
+        'text-ink-muted hover-device:hover:bg-surface/60 hover-device:hover:text-ink data-[status=active]:text-ink data-[status=active]:hover-device:hover:bg-transparent',
+      )}
     >
       {({ isActive }) => (
         <>
@@ -45,7 +41,7 @@ export const AppSidebarItem = ({ link, collapsed }: AppSidebarItemProps) => {
           ) : null}
         </>
       )}
-    </NavLink>
+    </Link>
   );
 
   return collapsed ? <Tooltip content={link.label} placement="bottom" mono={false} className="flex w-full">{item}</Tooltip> : item;

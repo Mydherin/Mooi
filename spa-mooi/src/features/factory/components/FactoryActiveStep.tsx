@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { Coffee, Gauge, SquareArrowOutUpRight } from 'lucide-react';
-import { sessionPath } from '@/app/paths';
+import { sessionLink } from '@/app/paths';
 import { FACTORY_CONTEXT_LIMIT } from '@/features/factory/lib/factoryContextLimit';
 import { factoryRoleLabel } from '@/features/factory/lib/factoryRoleLabel';
 import { factoryStepTarget } from '@/features/factory/lib/factoryStepTarget';
@@ -65,7 +65,7 @@ export const FactoryActiveStep = ({ factory }: { factory: Factory }) => {
         </div>
       </div>
       {step.sessionId ? (
-        <Link to={sessionPath(factory.projectId, step.sessionId)} className={buttonStyles('secondary', 'sm', 'self-start')}>
+        <Link {...sessionLink(factory.projectId, step.sessionId)} className={buttonStyles('secondary', 'sm', 'self-start')}>
           <SquareArrowOutUpRight className="size-3.5" />Open session
         </Link>
       ) : null}

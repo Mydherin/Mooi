@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
+import type { AppLink } from '@/shared/router/AppLink';
 import { ArrowUpRight, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
 import { fetchProductionDeploymentDetail } from '@/features/production/api/productionHistoryApi';
 import { OperationOutput } from '@/features/production/components/operation/OperationOutput';
@@ -23,7 +24,7 @@ interface ProductionDeploymentDetailDialogProps {
   deployment: ProductionDeployment;
   projectName: string;
   /** Shown from the cross-project history: leads to the project's production screen. */
-  projectTo?: string;
+  projectTo?: AppLink;
   onClose: () => void;
   onRedeploy?: () => void;
   onFix?: () => void;
@@ -69,7 +70,7 @@ export const ProductionDeploymentDetailDialog = ({ deployment, projectName, proj
       description={`${formatDate(deployment.startedAt)} at ${formatTime(deployment.startedAt)}${finished ? ` · took ${formatDuration(deployment.startedAt, finished)}` : ''}`}
       footer={<>
         {onDelete && settled ? <Button variant="ghost" icon={Trash2} onClick={() => setConfirmDelete(true)} className="text-danger sm:mr-auto">Delete from history</Button> : null}
-        {projectTo ? <Link to={projectTo} className={buttonStyles('secondary', 'md')}><ArrowUpRight aria-hidden className="size-4" />Open project</Link> : null}
+        {projectTo ? <Link {...projectTo} className={buttonStyles('secondary', 'md')}><ArrowUpRight aria-hidden className="size-4" />Open project</Link> : null}
         {onFix && deployment.state === 'failed' ? <Button variant="secondary" icon={Sparkles} onClick={onFix}>Fix with agent</Button> : null}
         {onRedeploy && settled ? <Button variant="brand" icon={RotateCcw} onClick={onRedeploy}>Redeploy</Button> : null}
       </>}>

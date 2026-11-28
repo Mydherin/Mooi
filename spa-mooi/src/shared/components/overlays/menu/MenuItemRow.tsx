@@ -1,5 +1,5 @@
 import { Check, ChevronRight, ExternalLink } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import type { MenuItem } from '@/shared/components/overlays/menu/MenuItem';
 import { cn } from '@/shared/utils/cn';
 
@@ -44,7 +44,7 @@ export const MenuItemRow = ({ item, variant, onSelect }: MenuItemRowProps) => {
   };
 
   if (item.to && !item.disabled) {
-    return <Link {...common} to={item.to} state={item.linkState} onClick={() => onSelect(item)}>{content}</Link>;
+    return <Link {...item.to} {...common} onClick={() => onSelect(item)}>{content}</Link>;
   }
   if (item.href && !item.disabled) {
     return <a {...common} href={item.href} target="_blank" rel="noreferrer" onClick={() => onSelect(item)}>{content}</a>;

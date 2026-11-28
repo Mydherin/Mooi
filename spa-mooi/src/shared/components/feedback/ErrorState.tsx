@@ -13,7 +13,7 @@ interface ErrorStateProps {
 
 /** A view that could not load: what happened and the way out. Never a blank screen. */
 export const ErrorState = ({ title = 'Something went wrong', description, onRetry, retrying = false, className }: ErrorStateProps) => (
-  <div role="alert" className={cn('flex animate-fade-up flex-col items-center justify-center rounded-card border border-danger/25 bg-surface px-6 py-10 text-center', className)}>
+  <div role="alert" data-settle className={cn('flex animate-fade-up flex-col items-center justify-center rounded-card border border-danger/25 bg-surface px-6 py-10 text-center', className)}>
     <span className="flex size-11 items-center justify-center rounded-xl bg-danger-soft text-danger">
       <TriangleAlert aria-hidden className="size-5" />
     </span>

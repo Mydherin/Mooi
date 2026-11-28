@@ -24,7 +24,7 @@ export const AppAccountMenu = ({ collapsed }: AppAccountMenuProps) => {
     <Menu label="Account" placement="top-start" width="md" header={<AccountSummary player={player} />}
       sections={[
         { id: 'account', items: [
-          { id: 'profile', label: 'My profile', icon: UserRound, to: ROUTES.account },
+          { id: 'profile', label: 'My profile', icon: UserRound, to: { to: ROUTES.account } },
           { id: 'theme', label: theme === 'dark' ? 'Light theme' : 'Dark theme', icon: theme === 'dark' ? Sun : MoonStar, onSelect: toggleTheme, keepOpen: true },
         ] },
         { id: 'session', items: [{ id: 'sign-out', label: busy ? 'Signing out…' : 'Log out', icon: LogOut, destructive: true, disabled: busy, onSelect: signOutHere }] },

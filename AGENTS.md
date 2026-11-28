@@ -14,6 +14,10 @@ for the whole platform described here, and never build something that blocks or 
   guidelines* (architecture, code, deployment channels, testing). *Current work*, present only while
   long-running work is under way, points to it.
 
+# In-progress work
+
+- docs/progress/2026-11-28-spa-router-settle-refactor.md: SPA migrated to TanStack Router with settle-in cascade instead of page transitions; E2E Playwright testing, AGENTS.md update and report pending. Interrupted task, temporary: read that file first and continue from it without re-exploring; once the task is complete, delete the file and this line (and this section when it is empty) in the same change, before reporting the task done.
+
 ## Keeping this file current (mandatory)
 
 User requests are what evolve Mooi, so every request also maintains this file, in the same change:

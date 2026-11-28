@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { ArrowLeft, Compass } from 'lucide-react';
 import { ROUTES } from '@/app/routes';
 import { Button } from '@/shared/components/actions/Button';
@@ -9,10 +9,9 @@ import { PageSection } from '@/shared/components/layout/PageSection';
 import { buttonStyles } from '@/shared/styles/buttonStyles';
 
 /** Back returns to where the user came from when the app has history; a direct visit only offers Projects. */
-const hasHistory = () => typeof window.history.state?.idx === 'number' && window.history.state.idx > 0;
-
 export const NotFoundPage = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
 
   return (
     <Page width="narrow">
@@ -20,7 +19,7 @@ export const NotFoundPage = () => {
       <PageSection>
         <EmptyState icon={Compass} title="This page does not exist"
           description="The route you followed is not part of the workspace. Head back and pick a project.">
-          {hasHistory() ? <Button variant="secondary" icon={ArrowLeft} onClick={() => navigate(-1)}>Back</Button> : null}
+          {canGoBack ? <Button variant="secondary" icon={ArrowLeft} onClick={() => router.history.back()}>Back</Button> : null}
           <Link to={ROUTES.projects} className={buttonStyles('brand', 'md')}>Go to projects</Link>
         </EmptyState>
       </PageSection>

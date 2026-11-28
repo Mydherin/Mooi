@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, ChevronDown, GitBranch, GitBranchPlus } from 'lucide-react';
-import { sessionPath } from '@/app/paths';
+import { sessionLink } from '@/app/paths';
 import { SessionLiveStatus } from '@/features/sessions/components/SessionLiveStatus';
 import type { OpenedSession } from '@/features/sessions/types/OpenedSession';
 import { buttonStyles } from '@/shared/styles/buttonStyles';
@@ -73,7 +73,7 @@ export const OpenedSessionCard = ({ sessionId, opened }: OpenedSessionCardProps)
           {live ? 'Runs on its own branch and clone.' : 'This session is no longer live.'}
         </p>
         {projectId && live ? (
-          <Link to={sessionPath(projectId, opened.sessionId)} className={cn(buttonStyles('secondary', 'sm'), 'shrink-0 gap-1.5')}>
+          <Link {...sessionLink(projectId, opened.sessionId)} className={cn(buttonStyles('secondary', 'sm'), 'shrink-0 gap-1.5')}>
             Open session
             <ArrowUpRight aria-hidden className="size-4" />
           </Link>

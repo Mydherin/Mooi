@@ -20,7 +20,7 @@ const inks: Partial<Record<Tone, string>> = {
 
 /** One KPI: a label, a large tabular figure and optional context. Lay several out in a grid; values never wrap. */
 export const Stat = ({ label, value, hint, icon: Icon, tone = 'neutral', className }: StatProps) => (
-  <div className={cn('min-w-0 rounded-card border border-line bg-surface px-4 py-3.5 shadow-card', className)}>
+  <div data-settle className={cn('min-w-0 rounded-card border border-line bg-surface px-4 py-3.5 shadow-card', className)}>
     <p className="flex min-w-0 items-center gap-1.5 text-caption font-medium text-ink-subtle">
       {Icon ? <Icon aria-hidden className="size-3.5 shrink-0" /> : null}
       <span className="truncate">{label}</span>

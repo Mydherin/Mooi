@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Copy, FolderGit2, GitBranch, Info, KeyRound, XCircle } from 'lucide-react';
-import { sessionPath } from '@/app/paths';
+import { sessionLink } from '@/app/paths';
 import { DevelopmentEnvironmentDialog } from '@/features/development/components/DevelopmentEnvironmentDialog';
 import { SessionLiveStatus } from '@/features/sessions/components/SessionLiveStatus';
 import { useLinkedSessions } from '@/features/sessions/hooks/useLinkedSessions';
@@ -34,7 +34,7 @@ const linkedItem = (linked: Session): MenuItem => ({
   label: linked.title || linked.branch,
   description: linked.title ? linked.branch : undefined,
   icon: GitBranch,
-  to: sessionPath(linked.projectId, linked.id),
+  to: sessionLink(linked.projectId, linked.id),
   trailing: <SessionLiveStatus session={linked} />,
 });
 

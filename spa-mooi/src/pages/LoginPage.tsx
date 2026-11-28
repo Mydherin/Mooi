@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@tanstack/react-router';
 import { ArrowUpRight, CircleCheck } from 'lucide-react';
 import { ROUTES } from '@/app/routes';
 import { env } from '@/config/env';
@@ -47,7 +47,7 @@ export const LoginPage = () => {
         .then((response) => {
           setAccessSession(toAuthSession(response));
           signIn(response.player);
-          navigate(ROUTES.projects, { replace: true });
+          navigate({ to: ROUTES.projects, replace: true });
         })
         .catch((failure: unknown) => {
           setBusy(false);

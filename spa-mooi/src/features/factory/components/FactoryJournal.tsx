@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { ListChecks } from 'lucide-react';
-import { sessionPath } from '@/app/paths';
+import { sessionLink } from '@/app/paths';
 import { factoryRoleLabel } from '@/features/factory/lib/factoryRoleLabel';
 import { factoryStepTarget } from '@/features/factory/lib/factoryStepTarget';
 import { useFactorySteps } from '@/features/factory/hooks/useFactorySteps';
@@ -65,7 +65,7 @@ export const FactoryJournal = ({ projectId, revision, live }: FactoryJournalProp
                     {step.branch ?? '—'} · {shortCommit(step.baseCommit)} → {shortCommit(step.headCommit)}{step.model ? ` · ${step.model}` : ''}
                   </p>
                   {step.sessionId && step.status === 'running' && live ? (
-                    <Link to={sessionPath(projectId, step.sessionId)} className="self-start text-caption font-semibold text-brand hover-device:hover:underline">Open session</Link>
+                    <Link {...sessionLink(projectId, step.sessionId)} className="self-start text-caption font-semibold text-brand hover-device:hover:underline">Open session</Link>
                   ) : null}
                 </div>
               ) : null}

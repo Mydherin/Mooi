@@ -1,6 +1,5 @@
 import { LogOut } from 'lucide-react';
-import { sectionSwitchState } from '@/app/navigation/navigationDirection';
-import { projectPath } from '@/app/paths';
+import { projectLink } from '@/app/paths';
 import { useSignOut } from '@/features/auth/hooks/useSignOut';
 import { AccountSummary } from '@/layouts/app/account/AccountSummary';
 import type { AppNavLink } from '@/layouts/app/types/AppNavLink';
@@ -40,7 +39,7 @@ export const AppMoreSheet = ({ open, onClose, links }: AppMoreSheetProps) => {
         <ListGroup>
           {links.map((link) => {
             const Icon = link.icon;
-            return <ListRow key={link.id} to={link.to} linkState={sectionSwitchState} title={link.label}
+            return <ListRow key={link.id} to={{ to: link.to }} title={link.label}
               leading={<Icon aria-hidden className="size-5 text-ink-subtle" />}
               trailing={link.attention ? <span className="rounded-full bg-warning-dot px-1.5 text-caption font-bold text-white">{link.attention}</span> : undefined} />;
           })}
@@ -49,7 +48,7 @@ export const AppMoreSheet = ({ open, onClose, links }: AppMoreSheetProps) => {
         {projects.length > 0 ? (
           <ListGroup title="Recent projects">
             {projects.slice(0, RECENT_PROJECTS).map((project) => (
-              <ListRow key={project.id} to={projectPath(project.id)} title={project.name} subtitle={project.fullName}
+              <ListRow key={project.id} to={projectLink(project.id)} title={project.name} subtitle={project.fullName}
                 leading={<Initials value={project.name} size="md" />} />
             ))}
           </ListGroup>

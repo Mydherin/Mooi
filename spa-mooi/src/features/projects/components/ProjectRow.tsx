@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, ChevronRight, Factory, FolderOpen, GitBranch, Globe, KeyRound, Lock, Pencil, Star } from 'lucide-react';
-import { projectPath } from '@/app/paths';
+import { projectLink } from '@/app/paths';
 import { factoryNeedsAttention } from '@/features/factory/lib/factoryNeedsAttention';
 import type { Project } from '@/features/projects/types/Project';
 import { Badge } from '@/shared/components/data-display/Badge';
@@ -23,11 +23,11 @@ export const ProjectRow = memo(({ project, onEdit, onEnvironment }: ProjectRowPr
   const [menuOpen, setMenuOpen] = useState(false);
   const press = useLongPress(() => setMenuOpen(true));
   const factoryAttention = useLiveStore((live) => factoryNeedsAttention(live.factories[project.id]));
-  const to = projectPath(project.id);
+  const to = projectLink(project.id);
 
   return (
-    <li className="flex min-h-18 min-w-0 items-center gap-1 bg-surface pr-2">
-      <Link to={to} {...press}
+    <li data-settle className="flex min-h-18 min-w-0 items-center gap-1 bg-surface pr-2">
+      <Link {...to} {...press}
         className="group flex min-w-0 flex-1 items-start gap-3 py-3 pl-4 outline-none active:bg-surface-2 focus-visible:bg-surface-2 hover-device:hover:bg-surface-2/60">
         <Initials value={project.name} size="md" className="mt-0.5" />
         <span className="min-w-0 flex-1">

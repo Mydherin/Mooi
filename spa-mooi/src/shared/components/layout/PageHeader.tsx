@@ -59,7 +59,7 @@ export const PageHeader = ({ title, subtitle, eyebrow, back, status, leading, ac
   if (!bar) {
     return (
       <>
-        <header className="flex min-w-0 items-start gap-2 px-gutter pt-7 pb-2">
+        <header data-settle className="flex min-w-0 items-start gap-2 px-gutter pt-7 pb-2">
           <div className="min-w-0 flex-1">
             {eyebrow ? <p className="mb-1 text-caption font-medium tracking-[0.04em] text-ink-subtle uppercase">{eyebrow}</p> : null}
             <div className="flex min-w-0 items-center gap-3">
@@ -71,7 +71,7 @@ export const PageHeader = ({ title, subtitle, eyebrow, back, status, leading, ac
           </div>
           {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
         </header>
-        {children ? <div className={rowClass}>{children}</div> : null}
+        {children ? <div data-settle className={rowClass}>{children}</div> : null}
       </>
     );
   }
@@ -91,7 +91,7 @@ export const PageHeader = ({ title, subtitle, eyebrow, back, status, leading, ac
         bar,
       )}
       {largeTitle ? (
-        <div ref={large} className="min-w-0 px-gutter pt-1 pb-2">
+        <div ref={large} data-settle className="min-w-0 px-gutter pt-1 pb-2">
           <div className="flex min-w-0 items-center gap-3">
             {leading}
             <h1 className="min-w-0 text-large-title break-words text-ink">{title}</h1>
@@ -100,7 +100,7 @@ export const PageHeader = ({ title, subtitle, eyebrow, back, status, leading, ac
           {subtitle ? <div className="mt-1.5 text-callout text-ink-muted">{subtitle}</div> : null}
         </div>
       ) : <h1 className="sr-only">{title}</h1>}
-      {children ? <div className={rowClass}>{children}</div> : null}
+      {children ? <div data-settle className={rowClass}>{children}</div> : null}
     </>
   );
 };

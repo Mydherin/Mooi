@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router';
+import type { AppSearch } from '@/shared/router/AppLink';
 import { TriangleAlert } from 'lucide-react';
 import { ROUTES } from '@/app/routes';
 import { completeGithubAuthorization } from '@/features/github/api/githubApi';
@@ -24,7 +25,7 @@ import { Spinner } from '@/shared/components/feedback/Spinner';
  */
 export const GithubCallbackPage = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const search = useRouterState({ select: (state) => state.location.search as AppSearch });
   const [failure, setFailure] = useState<string | null>(null);
   const redeemed = useRef(false);
 
@@ -36,9 +37,7 @@ export const GithubCallbackPage = () => {
     }
     redeemed.current = true;
 
-    const denied = searchParams.get('error');
-    const code = searchParams.get('code');
-    const state = searchParams.get('state');
+    const { error: denied, code, state } = search;
 
     if (denied) {
       setFailure(
@@ -58,12 +57,12 @@ export const GithubCallbackPage = () => {
     completeGithubAuthorization(code, state)
       .then((connection) => {
         useGithubStore.getState().setConnection(connection);
-        navigate(ROUTES.projects, { replace: true });
+        navigate({ to: ROUTES.projects, replace: true });
       })
       .catch(() => {
         setFailure('We could not link your GitHub account. Please try again.');
       });
-  }, [navigate, searchParams]);
+  }, [navigate, search]);
 
   return (
     <Page width="narrow">

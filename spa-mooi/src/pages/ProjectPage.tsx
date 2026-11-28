@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { ArrowUpRight, Compass, Factory, FolderGit2, GitBranch, Globe, KeyRound, ListTodo, Lock, MessagesSquare, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { ROUTES } from '@/app/routes';
-import { sessionPath } from '@/app/paths';
+import { sessionLink } from '@/app/paths';
 import { useAgentConnections } from '@/features/agents/hooks/useAgentConnections';
 import { DevelopmentEnvironmentDialog } from '@/features/development/components/DevelopmentEnvironmentDialog';
 import { FactoryPanel } from '@/features/factory/components/FactoryPanel';
@@ -55,9 +55,9 @@ const ProjectFacts = ({ project }: { project: Project }) => <>
  * The active tab lives in `?tab=`, so a reload lands back on the same view.
  */
 export const ProjectPage = () => {
-  const { projectId } = useParams();
+  const { projectId } = useParams({ strict: false });
   const navigate = useNavigate();
-  const back = useBackLink({ to: ROUTES.projects, label: 'Projects' });
+  const back = useBackLink({ link: { to: ROUTES.projects }, label: 'Projects' });
   const { projects, status, busy, actionError: deleteError, clearActionError: clearDeleteError, remove } = useProjects();
   const project = findProject(projects, projectId);
   const { sessions, busy: sessionBusy, actionError, create, clearActionError } = useProjectSessions(project?.id);
@@ -85,11 +85,11 @@ export const ProjectPage = () => {
 
   const close = () => setOverlay(null);
   const handleRemove = () => {
-    void remove(project.id).then((removed) => { if (removed) navigate(ROUTES.projects, { replace: true }); });
+    void remove(project.id).then((removed) => { if (removed) navigate({ to: ROUTES.projects, replace: true }); });
   };
   const handleCreateSession = (request: Parameters<typeof create>[0]) => create(request).then((session) => {
     if (!session) return false;
-    navigate(sessionPath(project.id, session.id));
+    navigate(sessionLink(project.id, session.id));
     return true;
   });
 
