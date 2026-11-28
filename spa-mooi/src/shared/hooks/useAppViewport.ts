@@ -1,60 +1,139 @@
 import { useEffect } from 'react';
 import { TOUCH_QUERY } from '@/shared/hooks/mediaQueries';
 import { isTextEntry } from '@/shared/utils/isTextEntry';
+import { keyboardInsetMemory } from '@/shared/utils/keyboardInsetMemory';
+
+/** A smaller loss of height is browser chrome or an accessory bar (hardware keyboard), not a keyboard. */
+const MIN_KEYBOARD = 120;
+/** How long the keyboard may take to rise or fall before the viewport is trusted again. */
+const SETTLE_MS = 900;
 
 /**
- * Keeps the app shell glued to the visible viewport, the way a native app sits above its keyboard.
+ * Keeps the app shell glued to the visible viewport, the way a native app sits above its keyboard, in a
+ * single layout change per keyboard move.
  *
- * iOS never resizes the layout viewport for the on-screen keyboard: it scrolls the whole page up
- * instead, pushing the header out and hiding what is being typed. The visual viewport is the only
- * reliable measure, so its height becomes `--app-height` (the shell's height), its offset
- * `--app-offset` (where the shell starts when iOS pans it anyway) and any page scroll the browser
- * introduces is undone. `data-keyboard` marks a touch device with a text field focused,
- * for the `keyboard:` variant.
+ * iOS never resizes the layout viewport for the on-screen keyboard: it pans the page to reveal the field
+ * and reports the new visual viewport only once the keyboard has risen. Following those reports moves
+ * the shell twice (the pan, then the fix-up), which reads as the screen being redrawn from the top.
+ * Instead the shell makes room in the very frame the field gets focus, from the keyboard height
+ * remembered per orientation, so the field is already visible and iOS has nothing to pan; it gives the
+ * room back in the frame the field loses focus, so the keyboard slides away over content already in
+ * place. The visual viewport then only confirms (or corrects) the guess.
+ *
+ * Writes `--app-height` (the shell's height) and `--app-offset` (where it starts if the browser pans
+ * anyway), and `data-keyboard` while a touch device shows (or is raising) its keyboard, for the
+ * `keyboard:` variant.
  */
 export const useAppViewport = (): void => {
   useEffect(() => {
     const root = document.documentElement;
     const viewport = window.visualViewport;
     const touch = window.matchMedia(TOUCH_QUERY);
+    /** The keyboard-less height for the current width. */
+    let base = 0;
+    let width = 0;
+    /** A field got focus and its keyboard has not been measured yet. */
+    let risingUntil = 0;
+    /** The field lost focus and its keyboard is still sliding away. */
+    let fallingUntil = 0;
+    let applied = { height: -1, offset: -1, keyboard: false };
+    let revealed: Element | null = null;
     let frame = 0;
-    let lastHeight = 0;
-    let lastActive: Element | null = null;
+    let timer = 0;
 
-    const sync = () => {
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(() => {
-        const height = Math.round(viewport?.height ?? window.innerHeight);
-        const active = document.activeElement;
-        const keyboard = touch.matches && isTextEntry(active);
-        root.style.setProperty('--app-height', `${height}px`);
-        root.style.setProperty('--app-offset', `${Math.max(0, Math.round(viewport?.offsetTop ?? 0))}px`);
-        root.toggleAttribute('data-keyboard', keyboard);
-        if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        // The shell shrank under the field being typed in, or focus moved to a field the browser's own
-        // pan (undone above) was revealing: bring it into view inside its own scroller, page or overlay.
-        if (keyboard && (height !== lastHeight || active !== lastActive)) active?.scrollIntoView({ block: 'nearest' });
-        lastHeight = height;
-        lastActive = keyboard ? active : null;
-      });
+    const apply = () => {
+      const now = performance.now();
+      const visible = Math.round(viewport?.height ?? window.innerHeight);
+      const visibleWidth = Math.round(viewport?.width ?? window.innerWidth);
+      const active = document.activeElement;
+      const entry = touch.matches && isTextEntry(active);
+
+      if (visibleWidth !== width) {
+        // A new orientation: iOS keeps the full height in the layout viewport even with the keyboard up.
+        width = visibleWidth;
+        base = entry ? Math.max(visible, window.innerHeight) : visible;
+        fallingUntil = 0;
+      }
+
+      let height = visible;
+      let keyboard = false;
+      if (!entry) {
+        if (now < fallingUntil && visible < base) height = base;
+        else {
+          base = visible;
+          fallingUntil = 0;
+        }
+      } else {
+        base = Math.max(base, visible);
+        const inset = base - visible;
+        const predicted = keyboardInsetMemory.get(width);
+        if (inset >= MIN_KEYBOARD) {
+          keyboard = true;
+          risingUntil = 0;
+          // Only an overlaid keyboard (the layout viewport kept its height) is worth predicting.
+          if (window.innerHeight - visible >= MIN_KEYBOARD) keyboardInsetMemory.set(width, inset);
+        } else if (now < risingUntil) {
+          keyboard = true;
+          if (predicted) height = base - predicted;
+        }
+      }
+
+      const offset = Math.max(0, Math.round(viewport?.offsetTop ?? 0));
+      if (height !== applied.height) root.style.setProperty('--app-height', `${height}px`);
+      if (offset !== applied.offset) root.style.setProperty('--app-offset', `${offset}px`);
+      if (keyboard !== applied.keyboard) root.toggleAttribute('data-keyboard', keyboard);
+      const shrank = height < applied.height;
+      applied = { height, offset, keyboard };
+
+      // The shell shrank under the field being typed in, or focus moved to another field: bring it into
+      // view inside its own scroller (page, sheet or dialog), never by scrolling the page itself.
+      if (entry && active && (shrank || active !== revealed)) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      revealed = entry ? active : null;
+
+      // A guess that is never confirmed (hardware keyboard, no keyboard at all) is dropped when it expires.
+      window.clearTimeout(timer);
+      const until = Math.max(risingUntil, fallingUntil);
+      if (until > now) timer = window.setTimeout(apply, until - now);
     };
 
-    sync();
-    viewport?.addEventListener('resize', sync);
-    viewport?.addEventListener('scroll', sync);
-    window.addEventListener('resize', sync);
-    window.addEventListener('scroll', sync, { passive: true });
-    document.addEventListener('focusin', sync);
-    document.addEventListener('focusout', sync);
+    const schedule = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(apply);
+    };
+
+    // Focus changes apply synchronously: the layout is final before the browser decides whether to pan.
+    const onFocusIn = (event: FocusEvent) => {
+      if (!touch.matches || !isTextEntry(event.target as Element)) return;
+      if (!applied.keyboard) risingUntil = performance.now() + SETTLE_MS;
+      fallingUntil = 0;
+      window.cancelAnimationFrame(frame);
+      apply();
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      if (!touch.matches || !isTextEntry(event.target as Element)) return;
+      // Moving to another field keeps the keyboard: its own focus-in takes over.
+      if (isTextEntry(event.relatedTarget as Element | null)) return;
+      if (applied.keyboard) fallingUntil = performance.now() + SETTLE_MS;
+      risingUntil = 0;
+      window.cancelAnimationFrame(frame);
+      apply();
+    };
+
+    apply();
+    viewport?.addEventListener('resize', schedule);
+    viewport?.addEventListener('scroll', schedule);
+    window.addEventListener('resize', schedule);
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
 
     return () => {
       window.cancelAnimationFrame(frame);
-      viewport?.removeEventListener('resize', sync);
-      viewport?.removeEventListener('scroll', sync);
-      window.removeEventListener('resize', sync);
-      window.removeEventListener('scroll', sync);
-      document.removeEventListener('focusin', sync);
-      document.removeEventListener('focusout', sync);
+      window.clearTimeout(timer);
+      viewport?.removeEventListener('resize', schedule);
+      viewport?.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
     };
   }, []);
 };

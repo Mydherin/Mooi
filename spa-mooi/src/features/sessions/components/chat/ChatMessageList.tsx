@@ -54,9 +54,16 @@ export const ChatMessageList = ({
   }, [entries, pending, working]);
 
   useEffect(() => {
+    let lastHeight = listRef.current?.clientHeight ?? 0;
+    // Runs before paint: when the keyboard (or anything else) resizes the conversation, its bottom edge
+    // stays where it was, so the messages shift with the composer instead of being covered or redrawn.
     const observer = new ResizeObserver(() => {
       const list = listRef.current;
-      if (list && pinned.current) list.scrollTop = list.scrollHeight;
+      if (!list) return;
+      const delta = lastHeight - list.clientHeight;
+      lastHeight = list.clientHeight;
+      if (pinned.current) list.scrollTop = list.scrollHeight;
+      else if (delta !== 0) list.scrollTop += delta;
     });
     if (listRef.current) observer.observe(listRef.current);
     if (contentRef.current) observer.observe(contentRef.current);
