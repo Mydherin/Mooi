@@ -1,6 +1,5 @@
 # TODOs
 
-- [ ] Transiciones inexistentes y carga lenta entre tabs
 - [/] Input texts ocultos por keyboard
 - [ ] Full power agent
 - [ ] Subagentes
@@ -22,6 +21,7 @@
 - [ ] Mejorar stt con Go (AllForOne)
 - [ ] Say how diff commits from main to previous release
 - [ ] Apply dnd in todos list with better pattern, about grabbing 1.5 secs in any place to enable in the row
+- [x] Transiciones inexistentes y carga lenta entre tabs
 - [x] Refactor mobile
 - [x] Support child sessions
 - [x] Auto restart cuando rate limit
