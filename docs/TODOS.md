@@ -1,7 +1,7 @@
 # TODOs
 
 - [/] Transiciones inexistentes y carga lenta entre tabs
-- [ ] Doble aparición del elemento cuando se abre el keyboard como en la sesión
+- [/] Doble aparición del elemento cuando se abre el keyboard como en la sesión
 - [ ] Ajuste de context menú, tras ocultar el keyboard, caso de las fotos
 - [ ] Transiciones poco fluidas, poco fotogramas
 - [ ] Reajustar la vista móvil en mooi
