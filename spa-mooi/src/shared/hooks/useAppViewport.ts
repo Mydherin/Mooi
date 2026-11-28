@@ -32,8 +32,10 @@ export const useAppViewport = (): void => {
     /** The keyboard-less height for the current width. */
     let base = 0;
     let width = 0;
-    /** A field got focus and its keyboard has not been measured yet. */
+    /** A field got focus and its keyboard is still rising. */
     let risingUntil = 0;
+    /** The keyboard height reserved when the field got focus (0 when none is remembered). */
+    let reserved = 0;
     /** The field lost focus and its keyboard is still sliding away. */
     let fallingUntil = 0;
     let applied = { height: -1, offset: -1, keyboard: false };
@@ -66,16 +68,18 @@ export const useAppViewport = (): void => {
       } else {
         base = Math.max(base, visible);
         const inset = base - visible;
-        const predicted = keyboardInsetMemory.get(width);
+        const rising = now < risingUntil;
         if (inset >= MIN_KEYBOARD) {
           keyboard = true;
-          risingUntil = 0;
-          // Only an overlaid keyboard (the layout viewport kept its height) is worth predicting.
-          if (window.innerHeight - visible >= MIN_KEYBOARD) keyboardInsetMemory.set(width, inset);
-        } else if (now < risingUntil) {
-          keyboard = true;
-          if (predicted) height = base - predicted;
-        }
+          // Remembered from the visual viewport alone: `innerHeight` follows the keyboard on some iOS
+          // versions, and a keyboard never remembered lets iOS pan the shell on every focus.
+          keyboardInsetMemory.set(width, inset);
+        } else if (rising) keyboard = true;
+        // While the keyboard rises the shell only shrinks: a partial report (the keyboard before its
+        // suggestion or accessory bar) never gives back the room already made, which would drop the
+        // content and lift it again. A reservation larger than the real keyboard is released once it
+        // has settled.
+        if (rising && reserved) height = Math.min(visible, base - reserved);
       }
 
       const offset = Math.max(0, Math.round(viewport?.offsetTop ?? 0));
@@ -104,7 +108,10 @@ export const useAppViewport = (): void => {
     // Focus changes apply synchronously: the layout is final before the browser decides whether to pan.
     const onFocusIn = (event: FocusEvent) => {
       if (!touch.matches || !isTextEntry(event.target as Element)) return;
-      if (!applied.keyboard) risingUntil = performance.now() + SETTLE_MS;
+      if (!applied.keyboard) {
+        risingUntil = performance.now() + SETTLE_MS;
+        reserved = keyboardInsetMemory.get(width) ?? 0;
+      }
       fallingUntil = 0;
       window.cancelAnimationFrame(frame);
       apply();

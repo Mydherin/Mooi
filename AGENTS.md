@@ -356,8 +356,9 @@ Every screen is built for phones first and must feel like a polished native app,
 - **Virtual keyboard**: the shell follows the visual viewport (`useAppViewport`, `keyboard:` and `composing:`
   variants), and each keyboard move is one layout change: the shell (fixed, following the visual
   viewport) makes room in the frame a field gets focus, from the keyboard height remembered per
-  orientation, so iOS never pans the page, and gives it back in the frame the field loses focus; the
-  viewport only confirms. Scrollers such as the chat keep their bottom edge when resized, so content shifts
+  orientation (measured from the visual viewport alone), so iOS never pans the page, and gives it back in
+  the frame the field loses focus; the viewport only confirms, and while the keyboard rises the shell only
+  shrinks. Scrollers such as the chat keep their bottom edge when resized, so content shifts
   instead of being redrawn. When the keyboard opens, the header stays, and the focused field stays in view with its
   context (last messages, suggestions, send and validation feedback); nothing sits behind the keyboard.
   Inputs set `type`, `inputmode`, `enterkeyhint` and `autocomplete`, with text of at least 16 px (no iOS zoom).
