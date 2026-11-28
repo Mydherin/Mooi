@@ -1,5 +1,6 @@
 # TODOs
 
+- [ ] Doble aparición del elemento cuando se abre el keyboard como en la sesión
 - [ ] Ajuste de context menú, tras ocultar el keyboard, caso de las fotos
 - [ ] Transiciones poco fluidas, poco fotogramas
 - [/] Transiciones inexistentes y carga lenta entre tabs
