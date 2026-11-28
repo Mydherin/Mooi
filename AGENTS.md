@@ -432,7 +432,8 @@ Applies to every service and language. Existing code that breaks a rule is fixed
 
 Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a shared API keeps it current.
 
-- **Layout**: `app/` (router with one lazy chunk per screen, navigation guards), `layouts/app/` (shell: desktop
+- **Layout**: `app/` (router with one lazy chunk per screen in `app/screens`, warmed up while idle so no tap waits
+  on the network; screen changes commit synchronously, outside React transitions; navigation guards), `layouts/app/` (shell: desktop
   sidebar and breadcrumb top bar; phone tab bar with Projects, Sessions, To-dos, Deployments and a More sheet),
   `shared/components/{actions,brand,data-display,feedback,forms,layout,navigation,overlays}`, `shared/gestures`,
   `shared/hooks`, `features/<name>/`. `main` is the only page scroller (no sideways scroll, scroll restored per
@@ -447,8 +448,8 @@ Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a s
 - **Motion**: transform and opacity only, token durations and easings (`ease-sheet`, `ease-spring`…), global
   `prefers-reduced-motion` handling. Route changes run in view transitions where only the content panel moves,
   by direction (`app/navigation/navigationDirection`, by path depth): on phones a deeper screen slides over,
-  Back reverses it, sibling sections fade through; desktop uses a short directional fade; a fade fallback covers
-  browsers without the API. The tab bar keeps its own transition layer and never disappears. Overlays animate
+  Back reverses it, sibling sections cross-fade without a blank frame while the new one rises into place; desktop uses a short directional fade; a fade fallback covers
+  browsers without the API, and taps pass through a running transition. The tab bar keeps its own transition layer and never disappears. Overlays animate
   by `data-state`; sheets follow the finger per frame, fade their scrim with the drag and finish a dismissal at
   the flick's speed.
 - **Overlays** only through `Dialog`, `Sheet` (optional `medium`/`large` detents, only for long content),

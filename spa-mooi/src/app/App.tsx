@@ -14,7 +14,10 @@ export const App = () => {
 
   return (
     <>
-      <RouterProvider router={router} />
+      {/* Screen changes commit synchronously: inside a view transition the page stays frozen until the
+          new screen renders, so a time-sliced render, or one held back while something suspends, only
+          delays the animation. */}
+      <RouterProvider router={router} useTransitions={false} />
       <Toaster />
     </>
   );

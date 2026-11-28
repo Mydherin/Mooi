@@ -8,12 +8,12 @@ import { REDUCED_MOTION_QUERY } from '@/shared/hooks/mediaQueries';
 const FROM: Record<NavigationDirection, string> = {
   push: 'translateX(24px)',
   pop: 'translateX(-24px)',
-  fade: 'scale(0.98)',
+  fade: 'translateY(12px) scale(0.99)',
 };
 
 /**
- * A new screen fades into place in its navigation direction into place when no view transition animated it (Back, browsers without
- * the API). Driven by the Web Animations API on the existing container, so nothing remounts and
+ * A new screen fades into place in its navigation direction when no view transition animated it
+ * (browsers without the API). Driven by the Web Animations API on the existing container, so nothing remounts and
  * only opacity and transform change, which the compositor handles without layout or paint.
  */
 export const useRouteFadeFallback = (container: RefObject<HTMLElement | null>): void => {
@@ -29,7 +29,7 @@ export const useRouteFadeFallback = (container: RefObject<HTMLElement | null>): 
     if (consumeViewTransition() || !element || window.matchMedia(REDUCED_MOTION_QUERY).matches || typeof element.animate !== 'function') return;
     const animation = element.animate(
       [{ opacity: 0.001, transform: FROM[navigationDirection()] }, { opacity: 1, transform: 'none' }],
-      { duration: 240, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+      { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
     );
     return () => animation.cancel();
   }, [container, pathname]);

@@ -31,6 +31,8 @@ const targetPathname = (to: To | null, current: string): string => {
  * 3. Every screen change records its direction (`navigationDirection`) before it renders, so the
  *    transition reads like a native stack: deeper screens push in, shallower ones pop back, and
  *    sibling sections fade through.
+ * 4. Animated moves commit with `flushSync`, so React Router starts the view transition at once and
+ *    renders the new screen inside it, without an extra render pass before the animation.
  */
 export const installNavigationGuards = (router: NavigableRouter): void => {
   const navigate = router.navigate.bind(router) as Navigate;
@@ -43,7 +45,7 @@ export const installNavigationGuards = (router: NavigableRouter): void => {
       const current = router.state.location.pathname;
       const animate = opts?.viewTransition ?? (supportsViewTransitions() && !window.matchMedia(REDUCED_MOTION_QUERY).matches
         && targetPathname(to, current) !== current);
-      await navigate(to, { ...opts, viewTransition: animate });
+      await navigate(to, { flushSync: animate, ...opts, viewTransition: animate });
     }
     dismissRemaining();
   };

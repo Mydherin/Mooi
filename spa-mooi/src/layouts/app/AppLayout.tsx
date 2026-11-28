@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Outlet } from 'react-router-dom';
+import { warmUpScreens } from '@/app/screens';
 import { useAgentConnectionsSync } from '@/features/agents/hooks/useAgentConnectionsSync';
 import { useFactoriesSync } from '@/features/factory/hooks/useFactoriesSync';
 import { useGithubConnectionSync } from '@/features/github/hooks/useGithubConnectionSync';
@@ -41,6 +42,7 @@ export const AppLayout = () => {
   const desktop = useMediaQuery(DESKTOP_QUERY);
   useScrollRestoration(main);
   useRouteFadeFallback(main);
+  useEffect(warmUpScreens, []);
   const tabBar = !desktop && !immersive;
   const chrome = useMemo<PageChrome>(() => ({ scroller: main, setTitle: usePageTitleStore.getState().setTitle }), []);
 
