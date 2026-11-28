@@ -60,6 +60,8 @@
   }
 
   input, textarea, [contenteditable="true"] {
+    /* Revealed above the keyboard with room for its label and feedback, never flush with an edge. */
+    scroll-margin-block: 2.5rem 1.5rem;
     -webkit-touch-callout: default;
     -webkit-user-select: text;
     user-select: text;

@@ -3,6 +3,7 @@ import type { SheetDetent } from '@/shared/components/overlays/sheet/SheetDetent
 import { rubberBand } from '@/shared/gestures/rubberBand';
 import { useDrag } from '@/shared/gestures/useDrag';
 import { createVelocityTracker } from '@/shared/gestures/velocityTracker';
+import { isTextEntry } from '@/shared/utils/isTextEntry';
 
 interface UseSheetDragOptions {
   panel: RefObject<HTMLElement | null>;
@@ -36,6 +37,8 @@ const MIN_DISMISS_MS = 110;
  */
 export const useSheetDrag = ({ panel, scrim, scroller, enabled, onDismiss, detents }: UseSheetDragOptions) => {
   const rest = useRef(0);
+  /** The detent the sheet rests at: its offset is recomputed whenever the visible viewport changes. */
+  const restDetent = useRef<SheetDetent>('large');
   const latest = useRef(onDismiss);
   latest.current = onDismiss;
   const height = useRef(0);
@@ -44,11 +47,22 @@ export const useSheetDrag = ({ panel, scrim, scroller, enabled, onDismiss, deten
   const frame = useRef(0);
   const pending = useRef(0);
 
-  const offsets = (): number[] => {
-    const height = panel.current?.offsetHeight ?? 0;
+  const offsetOf = (detent: SheetDetent): number => {
+    if (detent === 'large') return 0;
     const viewport = window.visualViewport?.height ?? window.innerHeight;
+    return Math.max(0, (panel.current?.offsetHeight ?? 0) - viewport * 0.5);
+  };
+
+  const offsets = (): number[] => {
     if (!detents?.length) return [0];
-    return [...new Set(detents.map((detent) => (detent === 'large' ? 0 : Math.max(0, height - viewport * 0.5))))].sort((a, b) => a - b);
+    return [...new Set(detents.map(offsetOf))].sort((a, b) => a - b);
+  };
+
+  /** Rests at a detent, animated unless `instant`. */
+  const restAt = (detent: SheetDetent, instant = false) => {
+    restDetent.current = detent;
+    rest.current = offsetOf(detent);
+    place(rest.current, instant ? null : settle);
   };
 
   const place = (offset: number, transition: string | null) => {
@@ -103,9 +117,9 @@ export const useSheetDrag = ({ panel, scrim, scroller, enabled, onDismiss, deten
       latest.current();
       return;
     }
-    const nearest = stops.reduce((best, stop) => (Math.abs(stop - projected) < Math.abs(best - projected) ? stop : best), stops[0] ?? 0);
-    rest.current = nearest;
-    place(nearest, settle);
+    const nearest = (detents?.length ? detents : ['large' as const]).reduce((best, detent) =>
+      (Math.abs(offsetOf(detent) - projected) < Math.abs(offsetOf(best) - projected) ? detent : best));
+    restAt(nearest);
   };
 
   // The first detent is where the sheet opens; placed once per opening (`move`/`release` read refs only).
@@ -113,12 +127,35 @@ export const useSheetDrag = ({ panel, scrim, scroller, enabled, onDismiss, deten
   useLayoutEffect(() => {
     if (!enabled) return;
     panel.current?.removeAttribute('data-drag-dismiss');
-    const first = !detents?.length || detents[0] === 'large' ? 0 : offsets().at(-1) ?? 0;
-    rest.current = first;
-    place(first, null);
+    restAt(detents?.[0] ?? 'large', true);
   }, [enabled]);
 
   useEffect(() => cancelFrame, []);
+
+  // The keyboard resizes the visible viewport, and the panel with it: a pixel offset taken before
+  // would push the sheet behind the keyboard. The resting detent is placed again for the new size,
+  // and typing in a sheet with detents expands it to `large`, as native sheets do with search fields.
+  useEffect(() => {
+    const element = panel.current;
+    if (!enabled || !detents?.length || !element) return;
+    const viewport = window.visualViewport;
+    let resizeFrame = 0;
+    // Next frame: `useAppViewport` resizes the layer (`--app-height`) in its own frame, queued first.
+    const onResize = () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => { if (!height.current) restAt(restDetent.current); });
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      if (!height.current && isTextEntry(event.target as Element) && detents.includes('large')) restAt('large');
+    };
+    viewport?.addEventListener('resize', onResize);
+    element.addEventListener('focusin', onFocusIn);
+    return () => {
+      cancelAnimationFrame(resizeFrame);
+      viewport?.removeEventListener('resize', onResize);
+      element.removeEventListener('focusin', onFocusIn);
+    };
+  }, [enabled, detents?.join()]);
 
   useEffect(() => {
     const element = scroller.current;
@@ -188,7 +225,7 @@ export const useSheetDrag = ({ panel, scrim, scroller, enabled, onDismiss, deten
     onCancel: () => {
       cancelFrame();
       height.current = 0;
-      place(rest.current, settle);
+      restAt(restDetent.current);
     },
   });
 

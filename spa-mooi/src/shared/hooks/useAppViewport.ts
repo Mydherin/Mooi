@@ -19,6 +19,7 @@ export const useAppViewport = (): void => {
     const touch = window.matchMedia(TOUCH_QUERY);
     let frame = 0;
     let lastHeight = 0;
+    let lastActive: Element | null = null;
 
     const sync = () => {
       window.cancelAnimationFrame(frame);
@@ -30,9 +31,11 @@ export const useAppViewport = (): void => {
         root.style.setProperty('--app-offset', `${Math.max(0, Math.round(viewport?.offsetTop ?? 0))}px`);
         root.toggleAttribute('data-keyboard', keyboard);
         if (window.scrollX !== 0 || window.scrollY !== 0) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        // The shell shrank under the field being typed in: bring it back into its own scroller.
-        if (keyboard && height !== lastHeight) active?.scrollIntoView({ block: 'nearest' });
+        // The shell shrank under the field being typed in, or focus moved to a field the browser's own
+        // pan (undone above) was revealing: bring it into view inside its own scroller, page or overlay.
+        if (keyboard && (height !== lastHeight || active !== lastActive)) active?.scrollIntoView({ block: 'nearest' });
         lastHeight = height;
+        lastActive = keyboard ? active : null;
       });
     };
 

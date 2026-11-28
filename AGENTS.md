@@ -452,7 +452,7 @@ Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a s
   browsers without the API, and taps pass through a running transition. The tab bar keeps its own transition layer and never disappears. Overlays animate
   by `data-state`; sheets follow the finger per frame, fade their scrim with the drag and finish a dismissal at
   the flick's speed.
-- **Overlays** only through `Dialog`, `Sheet` (optional `medium`/`large` detents, only for long content),
+- **Overlays** only through `Dialog`, `Sheet` (optional `medium`/`large` detents, only for long content; a focused text field expands it to `large`),
   `Menu`, `Popover`, `Select`/`SelectField`, `Tooltip`, `ConfirmDialog` and `toast()`; never hand-made
   dropdowns, own portals or native `<select>`. They share one stack: the topmost handles Escape, outside
   presses and Back, background goes inert, focus is trapped and returned, and `onClose` only closes.
