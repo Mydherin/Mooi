@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { X } from 'lucide-react';
+import { useSlidingIndicator } from '@/shared/components/navigation/useSlidingIndicator';
 import type { TabItem } from '@/shared/types/TabItem';
 import { cn } from '@/shared/utils/cn';
 import { formatCount } from '@/shared/utils/formatCount';
@@ -15,8 +16,6 @@ interface TabsProps {
 }
 
 const FADE = '20px';
-/** Width of the indicator before scaling: it moves and stretches with transform only. */
-const INDICATOR = 100;
 
 /** Fades whichever edge still hides tabs, so a strip wider than a phone reads as scrollable. */
 const edgeMask = (start: boolean, end: boolean): string | undefined =>
@@ -28,9 +27,9 @@ export const tabId = (prefix: string, id: string): string => `${prefix}-tab-${id
 export const panelId = (prefix: string, id: string): string => `${prefix}-panel-${id}`;
 
 /**
- * A horizontally scrollable strip of tabs with one indicator that slides and stretches to the
- * active tab (transform only), edge fades while tabs are hidden, the active tab scrolled into
- * view, and arrow-key / Home / End navigation.
+ * A horizontally scrollable strip of tabs with one underline that slides to the active tab on the
+ * indicator spring (`useSlidingIndicator`), edge fades while tabs are hidden, the active tab
+ * scrolled into view, and arrow-key / Home / End navigation.
  */
 export const Tabs = ({ items, value, onChange, ariaLabel, idPrefix, className }: TabsProps) => {
   const listRef = useRef<HTMLDivElement>(null);
@@ -44,22 +43,18 @@ export const Tabs = ({ items, value, onChange, ariaLabel, idPrefix, className }:
       const start = list.scrollLeft > 1;
       const end = list.scrollLeft + list.clientWidth < list.scrollWidth - 1;
       setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-      const active = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-      const indicator = indicatorRef.current;
-      if (!indicator) return;
-      indicator.style.opacity = active ? '1' : '0';
-      if (active) indicator.style.transform = `translateX(${active.offsetLeft + 8}px) scaleX(${Math.max(0, active.offsetWidth - 16) / INDICATOR})`;
     };
     update();
     list.addEventListener('scroll', update, { passive: true });
     const observer = new ResizeObserver(update);
     observer.observe(list);
-    Array.from(list.children).forEach((child) => observer.observe(child));
     return () => {
       list.removeEventListener('scroll', update);
       observer.disconnect();
     };
-  }, [items, value]);
+  }, [items]);
+
+  useSlidingIndicator(listRef, indicatorRef, '[role="tab"][aria-selected="true"]', `${value}|${items.map((item) => item.id).join('|')}`);
 
   useLayoutEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -88,8 +83,9 @@ export const Tabs = ({ items, value, onChange, ariaLabel, idPrefix, className }:
       style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
       className={cn('scrollbar-none relative flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain', className)}
     >
-      <span ref={indicatorRef} aria-hidden style={{ width: INDICATOR }}
-        className="pointer-events-none absolute bottom-0 left-0 h-0.5 origin-left rounded-full bg-ink opacity-0 transition-transform duration-300 ease-spring" />
+      <span ref={indicatorRef} aria-hidden className="pointer-events-none absolute top-0 left-0 origin-top-left opacity-0">
+        <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-ink" />
+      </span>
       {items.map((item) => {
         const Icon = item.icon;
         const isActive = item.id === value;

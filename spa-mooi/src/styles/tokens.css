@@ -102,11 +102,13 @@
   /* A gentle spring with a hint of overshoot, for indicators and presses. */
   --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%,
     1.108 26%, 1.1 27.8%, 1.06 32.2%, 1.008 38.3%, 0.991 42.1%, 0.986 46.2%, 0.996 58.7%, 1);
-  /* Content arriving (see `[data-enter]` in motion.css): long enough to be seen, on a curve that
-     keeps moving through its second half instead of landing in the first frames like expo. */
-  --duration-enter: 460ms;
-  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-  --enter-stagger: 40ms;
+  /* Indicators that slide between options (segmented thumbs, tab underlines, the active sidebar row):
+     a spring of damping 34 and stiffness 420 (mass 1), sampled every 20 ms over its 500 ms. */
+  --duration-indicator: 500ms;
+  --ease-indicator: linear(0, 0.067, 0.213, 0.382, 0.541, 0.677, 0.785, 0.866, 0.922, 0.961, 0.985, 0.999, 1.006, 1.009,
+    1.009, 1.008, 1.007, 1.005, 1.004, 1.003, 1.002, 1.001, 1.001, 1, 1, 1);
+  /* The app's first content arriving once, under a shell that is already still (see `[data-enter]`). */
+  --duration-enter: 420ms;
 }
 
 @media (min-width: 640px) {

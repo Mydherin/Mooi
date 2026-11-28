@@ -1,4 +1,5 @@
 import { LogOut } from 'lucide-react';
+import { sectionSwitchState } from '@/app/navigation/navigationDirection';
 import { projectPath } from '@/app/paths';
 import { useSignOut } from '@/features/auth/hooks/useSignOut';
 import { AccountSummary } from '@/layouts/app/account/AccountSummary';
@@ -39,7 +40,7 @@ export const AppMoreSheet = ({ open, onClose, links }: AppMoreSheetProps) => {
         <ListGroup>
           {links.map((link) => {
             const Icon = link.icon;
-            return <ListRow key={link.id} to={link.to} title={link.label}
+            return <ListRow key={link.id} to={link.to} linkState={sectionSwitchState} title={link.label}
               leading={<Icon aria-hidden className="size-5 text-ink-subtle" />}
               trailing={link.attention ? <span className="rounded-full bg-warning-dot px-1.5 text-caption font-bold text-white">{link.attention}</span> : undefined} />;
           })}

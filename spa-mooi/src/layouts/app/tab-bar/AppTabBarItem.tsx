@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import { sectionSwitchState } from '@/app/navigation/navigationDirection';
 import type { AppNavLink } from '@/layouts/app/types/AppNavLink';
 import { cn } from '@/shared/utils/cn';
 import { formatCount } from '@/shared/utils/formatCount';
@@ -8,13 +9,13 @@ interface AppTabBarItemProps {
   link: AppNavLink;
 }
 
-const itemClass = 'group/tab relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] leading-tight font-semibold tracking-[0.01em] transition-colors duration-150 active:scale-95 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand';
+const itemClass = 'group/tab relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[10.5px] leading-tight font-semibold tracking-[0.01em] transition-[color,opacity,transform] duration-150 active:scale-[0.96] active:opacity-70 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-brand';
 
-/** The icon sits centred in a pill that springs in when active, so the move between tabs reads at a glance. */
+/** The icon sits centred in a pill tinted while active: switching tabs changes colour only, nothing moves. */
 export const TabIcon = ({ icon: Icon, active }: { icon: LucideIcon; active: boolean }) => (
   <span className="relative flex h-7 w-14 items-center justify-center">
-    <span aria-hidden className={cn('absolute inset-0 rounded-full bg-brand-soft transition-[opacity,transform] duration-300 ease-spring',
-      active ? 'scale-100 opacity-100' : 'scale-50 opacity-0')} />
+    <span aria-hidden className={cn('absolute inset-0 rounded-full bg-brand-soft transition-opacity duration-150',
+      active ? 'opacity-100' : 'opacity-0')} />
     <Icon aria-hidden className="relative size-5.5" strokeWidth={active ? 2.25 : 2} />
   </span>
 );
@@ -29,7 +30,7 @@ export const tabItemClass = (active: boolean): string => cn(itemClass, active ? 
 
 export const AppTabBarItem = ({ link }: AppTabBarItemProps) => {
   return (
-    <NavLink to={link.to} end={link.end} className={({ isActive }) => tabItemClass(isActive)}
+    <NavLink to={link.to} end={link.end} state={sectionSwitchState} className={({ isActive }) => tabItemClass(isActive)}
       aria-label={link.attention ? `${link.label}, ${link.attention} waiting for you` : link.tabLabel ? link.label : undefined}>
       {({ isActive }) => (
         <>

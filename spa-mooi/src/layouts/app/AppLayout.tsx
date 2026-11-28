@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { warmUpScreens } from '@/app/screens';
 import { useAgentConnectionsSync } from '@/features/agents/hooks/useAgentConnectionsSync';
@@ -10,13 +10,15 @@ import { useRecipeMarketplacesSync } from '@/features/recipes/hooks/useRecipeMar
 import { useImmersiveRoute } from '@/layouts/app/hooks/useImmersiveRoute';
 import { useRouteFadeFallback } from '@/layouts/app/hooks/useRouteFadeFallback';
 import { useScrollRestoration } from '@/layouts/app/hooks/useScrollRestoration';
+import { AppPageBar } from '@/layouts/app/page-bar/AppPageBar';
 import { AppSidebar } from '@/layouts/app/sidebar/AppSidebar';
 import { AppTabBar } from '@/layouts/app/tab-bar/AppTabBar';
 import { AppTopBar } from '@/layouts/app/top-bar/AppTopBar';
 import { PageChromeContext, type PageChrome } from '@/shared/components/layout/PageChrome';
 import { DESKTOP_QUERY } from '@/shared/hooks/mediaQueries';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
-import { usePageTitleStore } from '@/stores/pageTitleStore';
+import { cn } from '@/shared/utils/cn';
+import { usePageChromeStore } from '@/stores/pageChromeStore';
 
 /** The live data every screen relies on, kept in sync for as long as the shell is mounted. */
 const useShellSync = (): void => {
@@ -29,11 +31,14 @@ const useShellSync = (): void => {
 };
 
 /**
- * The frame. Desktop: a collapsible sidebar on the shell color and the content panel laid on it
- * as a rounded sheet, under a breadcrumb bar. Phones: the content fills the screen and a tab bar
- * floats at the bottom (hidden on immersive screens and while typing). `main` is the one page
- * scroller: its position is restored on Back, its overscroll never reaches the shell, and only it
- * cross-fades between screens (`view-transition-name: page`).
+ * The frame, a persistent shell: it stays mounted and still while screens change inside it, so only
+ * the content and the state of its own controls (active tab, bar material) change. Desktop: a
+ * collapsible sidebar on the shell color and the content panel laid on it as a rounded sheet, under
+ * a breadcrumb bar. Phones: a navigation bar over the top of the content, filled by each screen's
+ * `PageHeader`, and a tab bar floating at the bottom (both hidden on immersive screens, the tab bar
+ * also while typing). `main` is the one page scroller: its position is restored on Back, its
+ * overscroll never reaches the shell, section switches swap it instantly and only pushes and pops
+ * slide it (`view-transition-name: page`).
  */
 export const AppLayout = () => {
   useShellSync();
@@ -43,14 +48,18 @@ export const AppLayout = () => {
   useScrollRestoration(main);
   useRouteFadeFallback(main);
   useEffect(warmUpScreens, []);
-  const tabBar = !desktop && !immersive;
-  const chrome = useMemo<PageChrome>(() => ({ scroller: main, setTitle: usePageTitleStore.getState().setTitle }), []);
+  const phoneChrome = !desktop && !immersive;
+  const [bar, setBar] = useState<HTMLDivElement | null>(null);
+  const chrome = useMemo<PageChrome>(() => {
+    const { setTitle, setCompact } = usePageChromeStore.getState();
+    return { scroller: main, bar: phoneChrome ? bar : null, setTitle, setCompact };
+  }, [bar, phoneChrome]);
 
   // The tab bar's height reaches overlays (toasts) through `--tab-bar-space` on the root.
   useEffect(() => {
-    document.documentElement.toggleAttribute('data-tab-bar', tabBar);
+    document.documentElement.toggleAttribute('data-tab-bar', phoneChrome);
     return () => document.documentElement.removeAttribute('data-tab-bar');
-  }, [tabBar]);
+  }, [phoneChrome]);
 
   return (
     <PageChromeContext.Provider value={chrome}>
@@ -62,11 +71,13 @@ export const AppLayout = () => {
           <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas lg:rounded-panel lg:border lg:border-line lg:shadow-raised">
             {desktop ? <AppTopBar /> : null}
             <main ref={main} data-scroller
-              className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-canvas pb-(--tab-bar-space) [view-transition-name:page]">
+              className={cn('min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-canvas pb-(--tab-bar-space) [view-transition-name:page]',
+                phoneChrome && 'pt-(--bar-height)')}>
               <Outlet />
             </main>
+            {phoneChrome ? <AppPageBar slotRef={setBar} /> : null}
           </div>
-          {tabBar ? <AppTabBar /> : null}
+          {phoneChrome ? <AppTabBar /> : null}
         </div>
       </div>
     </PageChromeContext.Provider>

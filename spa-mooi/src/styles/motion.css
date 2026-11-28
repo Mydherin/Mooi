@@ -146,12 +146,13 @@
 [data-overlay='toast'][data-state='closed'] { animation: fade-out var(--duration-fast) var(--ease-exit) both; }
 
 /*
- * Route transitions (View Transitions API, see `app/navigation/installNavigationGuards`). Only the
- * content panel (`view-transition-name: page`) moves, following the direction on `:root[data-nav]`:
- * on phones a deeper screen slides over the current one (which recedes and dims), Back reverses it and
- * sibling sections fade through; on desktop the same directions are a short fade with a hint of travel.
- * The tab bar has its own layer above the page, so it stays on screen, untouched, through every change;
- * it is painted opaque while a transition runs because snapshots cannot blur what lies behind them.
+ * Route transitions (View Transitions API, see `app/navigation/installNavigationGuards`). Section
+ * switches never run one: the shell stays still and the content swaps at once, like a native tab bar.
+ * Pushes and pops move only the content panel (`view-transition-name: page`), following the direction
+ * on `:root[data-nav]`: on phones a deeper screen slides over the current one (which recedes and dims)
+ * and Back reverses it; on desktop both are a short fade with a hint of travel. The phone bars keep
+ * their own layers above the page, so they stay put; they are painted opaque while a transition runs
+ * because snapshots cannot blur what lies behind them. Nothing here leaves a transform on `main`.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -164,26 +165,12 @@
   backface-visibility: hidden;
 }
 
-/* Taps reach the live page and tab bar underneath, so switching again never waits for the animation. */
+/* Taps reach the live page and bars underneath, so moving again never waits for the animation. */
 ::view-transition {
   pointer-events: none;
 }
 
-/*
- * Sibling sections: the outgoing screen sinks back and fades fast while the incoming one is shown
- * live, so its own blocks rise into place one after another (`[data-enter]` below) instead of the
- * whole snapshot moving as one flat image.
- */
-::view-transition-old(page) {
-  animation: page-sink-out var(--duration-fast) var(--ease-exit) both;
-}
-
-::view-transition-new(page) {
-  animation: fade-in var(--duration-fast) var(--ease-standard) both;
-}
-
-:root[data-nav='push']::view-transition-old(page),
-:root[data-nav='pop']::view-transition-old(page) { animation: fade-out var(--duration-fast) var(--ease-exit) both; }
+::view-transition-old(page) { animation: fade-out var(--duration-fast) var(--ease-exit) both; }
 :root[data-nav='push']::view-transition-new(page) { animation: page-nudge-end var(--duration-base) var(--ease-out-expo) both; }
 :root[data-nav='pop']::view-transition-new(page) { animation: page-nudge-start var(--duration-base) var(--ease-out-expo) both; }
 
@@ -202,23 +189,22 @@
 }
 
 /*
- * The live bar shows as is (its active pill springs on its own). Its layer sits above the page, so
- * when an immersive screen hides it the bar recedes and fades out fast, ahead of the incoming page,
- * and when it comes back it follows the outgoing screen in.
+ * The tab bar shows live as is. The page bar's contents (title, back, actions) cross-fade in place,
+ * as a native navigation bar does. When an immersive screen hides a bar it recedes and fades out fast,
+ * ahead of the incoming page, and when it comes back it follows the outgoing screen in.
  */
 ::view-transition-old(tab-bar) { display: none; }
 ::view-transition-new(tab-bar) { animation: none; }
-::view-transition-old(tab-bar):only-child { display: block; animation: page-bar-leave var(--duration-base) var(--ease-sheet) both; }
-::view-transition-new(tab-bar):only-child { animation: page-bar-leave var(--duration-base) var(--ease-sheet) var(--duration-instant) reverse both; }
+::view-transition-old(page-bar) { animation: fade-out var(--duration-base) var(--ease-standard) both; }
+::view-transition-new(page-bar) { animation: fade-in var(--duration-base) var(--ease-standard) both; }
+::view-transition-old(tab-bar):only-child,
+::view-transition-old(page-bar):only-child { display: block; animation: page-bar-leave var(--duration-base) var(--ease-sheet) both; }
+::view-transition-new(tab-bar):only-child,
+::view-transition-new(page-bar):only-child { animation: page-bar-leave var(--duration-base) var(--ease-sheet) var(--duration-instant) reverse both; }
 
 @supports selector(:active-view-transition) {
-  :root:active-view-transition [data-tab-bar-nav] {
-    background-color: var(--surface);
-  }
-}
-
-@keyframes page-sink-out {
-  to { opacity: 0; transform: scale(0.985); }
+  :root:active-view-transition [data-tab-bar-nav] { background-color: var(--surface); }
+  :root:active-view-transition [data-page-bar] { background-color: var(--canvas); }
 }
 
 @keyframes page-nudge-end {
@@ -251,39 +237,16 @@
 }
 
 /*
- * Content arrival. A `[data-enter]` scope (`Page`, a `TabPanels` panel after a switch) lets its blocks
- * rise into place one after another every time they mount: its direct children and, looking through
- * sections and tab panels, their children; sticky bars (`[data-page-bar]`) stay put like native ones.
- * Delays follow the block's position (its group's plus its own, capped), so the eye reads top to
- * bottom. Real elements animate, not snapshots, so it also plays inside view transitions (the new
- * page is a live layer), when a screen is already loaded, and when loaded content replaces a
- * skeleton. Page scopes rest while a drill-down or Back slides the whole screen (`data-nav` push or
- * pop); panels rise on every tab change. Zero specificity in the base layer: an element with its
- * own animation keeps it. `backwards` fill leaves no transform behind (no stacking context).
+ * The app's first screen rises into place once, under a shell that is already still (`Page` marks
+ * only that one). `backwards` fill leaves no transform behind, so fixed and sticky descendants and
+ * sheets keep their place once it ends. Zero specificity: an element with its own animation keeps it.
  */
 @layer base {
-  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(*) { --enter-index: 0; }
-  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(2)) { --enter-index: 1; }
-  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(3)) { --enter-index: 2; }
-  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(4)) { --enter-index: 3; }
-  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(5)) { --enter-index: 4; }
-  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(6)) { --enter-index: 5; }
-  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(n+7)) { --enter-index: 6; }
-
-  /* A group's blocks start after the blocks above it. */
-  :where([data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) { --enter-base: var(--enter-index); }
-
-  :where(:root:not([data-nav='push'], [data-nav='pop']) [data-enter='page'], [data-enter='panel']) > :where(:not(section, [role='tabpanel'], [data-page-bar])),
-  :where(:root:not([data-nav='push'], [data-nav='pop']) [data-enter='page'], [data-enter='panel']) > :where(section, [role='tabpanel']) > :where(:not(section, [role='tabpanel'])),
-  :where(:root:not([data-nav='push'], [data-nav='pop']) [data-enter='page'], [data-enter='panel']) > :where([role='tabpanel']) > :where(section) > :where(*) {
-    animation: enter-rise var(--duration-enter) var(--ease-enter) backwards;
-    animation-delay: calc(min(var(--enter-base, 0) + var(--enter-index, 0), 8) * var(--enter-stagger));
-  }
+  :where([data-enter='app']) { animation: app-enter var(--duration-enter) var(--ease-standard) backwards; }
 }
 
-@keyframes enter-rise {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: none; }
+@keyframes app-enter {
+  from { opacity: 0; transform: translateY(10px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,16 +3,16 @@ import { Link } from 'react-router-dom';
 import { useCurrentSection } from '@/layouts/app/navigation/useCurrentSection';
 import { ThemeToggle } from '@/shared/components/actions/ThemeToggle';
 import { useBackLink } from '@/shared/hooks/useBackLink';
-import { usePageTitleStore } from '@/stores/pageTitleStore';
+import { usePageChromeStore } from '@/stores/pageChromeStore';
 
 /**
  * The desktop bar above every screen: breadcrumbs (section, where the screen was opened from, the
- * screen's own title) and the theme toggle. Phones have no global bar: each screen's `PageHeader`
- * is its bar, and navigation lives in the tab bar.
+ * screen's own title) and the theme toggle. Phones use `AppPageBar` instead, filled by each
+ * screen's `PageHeader`, and navigation lives in the tab bar.
  */
 export const AppTopBar = () => {
   const section = useCurrentSection();
-  const title = usePageTitleStore((state) => state.title);
+  const title = usePageChromeStore((state) => state.title);
   const back = useBackLink({ to: section?.to ?? '', label: section?.label ?? '' });
   const SectionIcon = section?.icon;
   const middle = back.to && back.to !== section?.to ? back : null;

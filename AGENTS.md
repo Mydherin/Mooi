@@ -438,11 +438,15 @@ Applies to every service and language. Existing code that breaks a rule is fixed
 Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a shared API keeps it current.
 
 - **Layout**: `app/` (router with one lazy chunk per screen in `app/screens`, warmed up while idle so no tap waits
-  on the network; screen changes commit synchronously, outside React transitions; navigation guards), `layouts/app/` (shell: desktop
-  sidebar and breadcrumb top bar; phone tab bar with Projects, Sessions, To-dos, Deployments and a More sheet),
+  on the network; screen changes commit synchronously, outside React transitions; navigation guards), `layouts/app/` (the
+  **persistent shell**, mounted once and never moved by a screen change: desktop sidebar and breadcrumb top bar;
+  phone page bar and tab bar with Projects, Sessions, To-dos, Deployments and a More sheet),
   `shared/components/{actions,brand,data-display,feedback,forms,layout,navigation,overlays}`, `shared/gestures`,
-  `shared/hooks`, `features/<name>/`. `main` is the only page scroller (no sideways scroll, scroll restored per
-  history entry); immersive routes (`handle: { immersive: true }`: session, deployment, backup) own their header.
+  `shared/hooks`, `features/<name>/`. Screens never draw their own bars: `PageHeader` fills the shell's phone bar
+  through `PageChrome` (back, compact title, actions) and reports its large title's collapse to `pageChromeStore`.
+  `main` is the only page scroller (no sideways scroll, scroll restored per history entry, never left with a
+  `transform`, `filter` or `will-change`); immersive routes (`handle: { immersive: true }`: session, deployment,
+  backup) own their header.
 - **Tokens only** (`styles/`), never raw values: surfaces `canvas|surface|surface-2|surface-3`, text
   `ink|ink-muted|ink-subtle`, status tones with `-soft`/`-dot`, `bg-frosted` bars; text styles `text-display`
   (brand hero only), `text-large-title`, `title`, `headline`, `body`, `callout`, `footnote`, `caption`, `mono`,
@@ -450,16 +454,20 @@ Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a s
   layers `z-sticky|z-header|z-nav`, overlays always in `#overlays`. Variants `dark:`, `keyboard:`, `composing:`,
   `hover-device:` (wraps every hover style), `touch:`. Viewport `h-app`, `--safe-*`, `--tab-bar-space`; never
   `100vh`.
-- **Motion**: transform and opacity only, token durations and easings (`ease-sheet`, `ease-spring`…), global
-  `prefers-reduced-motion` handling. Route changes run in view transitions where only the content panel moves,
-  by direction (`app/navigation/navigationDirection`, by path depth): on phones a deeper screen slides over,
-  Back reverses it; desktop drill-downs use a short directional fade; a fade fallback covers browsers without
-  the API, and taps pass through a running transition. **Content arrival**: on sibling sections (and first
-  load) the old screen fades out while the new screen's real blocks rise into place staggered, top to bottom
-  (`data-enter` scopes in `styles/motion.css`: `Page`, and a `TabPanels` panel on every tab change; sticky
-  bars marked `data-page-bar` stay put); blocks that mount later (loaded content replacing a skeleton) rise too. The tab bar keeps its own transition layer and never disappears. Overlays animate
-  by `data-state`; sheets follow the finger per frame, fade their scrim with the drag and finish a dismissal at
-  the flick's speed.
+- **Motion**: transform and opacity only, token durations and easings (`ease-sheet`, `ease-spring`,
+  `ease-indicator`…), global `prefers-reduced-motion` handling; enter animations fill `backwards`, never
+  `forwards`/`both`, so nothing stays on fixed or sticky ancestors. State changes use Tailwind in the component;
+  keyframes, view transitions and tokens live in `styles/`. **Switches are instant**: changing section (tab bar,
+  More sheet, sidebar links carry `sectionSwitchState`; same-depth paths too) or in-page tab swaps the content at
+  once, like a native tab bar; only the frame's own state changes (active colour, bar material, compact title).
+  **Pushes and pops** run in view transitions where only the content panel moves, by path depth
+  (`app/navigation/navigationDirection`): on phones a deeper screen slides over and Back reverses it, desktop uses
+  a short directional fade, a fade fallback covers browsers without the API, and taps pass through. The phone
+  bars keep their own layers and stay put (the page bar cross-fades its contents). **Indicators** (segmented
+  thumbs, tab underlines, the active sidebar row) slide between options with `useSlidingIndicator` (FLIP on the
+  indicator spring). **First load** only: the first `Page` rises once under the still shell
+  (`data-enter="app"`). Overlays animate by `data-state`; sheets follow the finger per frame, fade their scrim
+  with the drag and finish a dismissal at the flick's speed.
 - **Overlays** only through `Dialog`, `Sheet` (optional `medium`/`large` detents, only for long content; a focused text field expands it to `large`),
   `Menu`, `Popover`, `Select`/`SelectField`, `Tooltip`, `ConfirmDialog` and `toast()`; never hand-made
   dropdowns, own portals or native `<select>`. They share one stack: the topmost handles Escape, outside
