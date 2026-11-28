@@ -1,8 +1,8 @@
 # TODOs
 
-- [ ] Reajustar la vista móvil en mooi
 - [ ] Doble aparición del elemento cuando se abre el keyboard como en la sesión
 - [ ] Ajuste de context menú, tras ocultar el keyboard, caso de las fotos
+- [ ] Reajustar la vista móvil en mooi
 - [ ] Transiciones poco fluidas, poco fotogramas
 - [/] Transiciones inexistentes y carga lenta entre tabs
 - [/] Input texts ocultos por keyboard
