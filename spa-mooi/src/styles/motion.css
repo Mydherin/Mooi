@@ -17,8 +17,6 @@
   --animate-voice-bar: voice-bar 0.9s ease-in-out infinite;
   --animate-orb-ping: orb-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
   --animate-step-fill: step-fill linear both;
-  --animate-slide-in-start: slide-in-start 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-slide-in-end: slide-in-end 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes float {
     0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
@@ -124,17 +122,6 @@
     to { opacity: 0; transform: scale(0.97); }
   }
 
-  /* Swipeable panels: the next view slides in from the side it was pulled from. */
-  @keyframes slide-in-start {
-    from { opacity: 0.4; transform: translateX(-24%); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-
-  @keyframes slide-in-end {
-    from { opacity: 0.4; transform: translateX(24%); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-
   @keyframes toast-in {
     from { opacity: 0; transform: translateY(16px) scale(0.96); }
     to { opacity: 1; transform: translateY(0) scale(1); }
@@ -183,16 +170,16 @@
 }
 
 /*
- * Sibling sections cross-fade with overlap (never a blank frame between them): the outgoing screen
- * sinks back and fades fast while the incoming one rises a few pixels into place on an expo curve,
- * so the change reads at once and settles softly.
+ * Sibling sections: the outgoing screen sinks back and fades fast while the incoming one is shown
+ * live, so its own blocks rise into place one after another (`[data-enter]` below) instead of the
+ * whole snapshot moving as one flat image.
  */
 ::view-transition-old(page) {
   animation: page-sink-out var(--duration-fast) var(--ease-exit) both;
 }
 
 ::view-transition-new(page) {
-  animation: page-rise-in var(--duration-slow) var(--ease-out-expo) both;
+  animation: fade-in var(--duration-fast) var(--ease-standard) both;
 }
 
 :root[data-nav='push']::view-transition-old(page),
@@ -230,11 +217,6 @@
   }
 }
 
-@keyframes page-rise-in {
-  from { opacity: 0; transform: translateY(12px) scale(0.99); }
-  to { opacity: 1; transform: none; }
-}
-
 @keyframes page-sink-out {
   to { opacity: 0; transform: scale(0.985); }
 }
@@ -268,10 +250,47 @@
   to { transform: translateX(-28%); opacity: 0.4; }
 }
 
+/*
+ * Content arrival. A `[data-enter]` scope (`Page`, a `TabPanels` panel after a switch) lets its blocks
+ * rise into place one after another every time they mount: its direct children and, looking through
+ * sections and tab panels, their children; sticky bars (`[data-page-bar]`) stay put like native ones.
+ * Delays follow the block's position (its group's plus its own, capped), so the eye reads top to
+ * bottom. Real elements animate, not snapshots, so it also plays inside view transitions (the new
+ * page is a live layer), when a screen is already loaded, and when loaded content replaces a
+ * skeleton. Page scopes rest while a drill-down or Back slides the whole screen (`data-nav` push or
+ * pop); panels rise on every tab change. Zero specificity in the base layer: an element with its
+ * own animation keeps it. `backwards` fill leaves no transform behind (no stacking context).
+ */
+@layer base {
+  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(*) { --enter-index: 0; }
+  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(2)) { --enter-index: 1; }
+  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(3)) { --enter-index: 2; }
+  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(4)) { --enter-index: 3; }
+  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(5)) { --enter-index: 4; }
+  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(6)) { --enter-index: 5; }
+  :where([data-enter], [data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) > :where(:nth-child(n+7)) { --enter-index: 6; }
+
+  /* A group's blocks start after the blocks above it. */
+  :where([data-enter] > :is(section, [role='tabpanel']), [data-enter] > [role='tabpanel'] > section) { --enter-base: var(--enter-index); }
+
+  :where(:root:not([data-nav='push'], [data-nav='pop']) [data-enter='page'], [data-enter='panel']) > :where(:not(section, [role='tabpanel'], [data-page-bar])),
+  :where(:root:not([data-nav='push'], [data-nav='pop']) [data-enter='page'], [data-enter='panel']) > :where(section, [role='tabpanel']) > :where(:not(section, [role='tabpanel'])),
+  :where(:root:not([data-nav='push'], [data-nav='pop']) [data-enter='page'], [data-enter='panel']) > :where([role='tabpanel']) > :where(section) > :where(*) {
+    animation: enter-rise var(--duration-enter) var(--ease-enter) backwards;
+    animation-delay: calc(min(var(--enter-base, 0) + var(--enter-index, 0), 8) * var(--enter-stagger));
+  }
+}
+
+@keyframes enter-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

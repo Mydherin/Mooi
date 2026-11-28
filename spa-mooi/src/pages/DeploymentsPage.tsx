@@ -61,13 +61,13 @@ export const DeploymentsPage = () => {
         </div>
       </PageHeader>
 
-      {view === 'projects' ? <PageSection className="flex flex-col gap-4">
+      {view === 'projects' ? <PageSection key="projects" className="flex flex-col gap-4">
         {projectsError ? <ErrorState description={projectsError} onRetry={reloadProjects} />
           : loadingProjects ? <div aria-busy className="flex flex-col gap-px overflow-hidden rounded-card">{[0, 1, 2].map((item) => <Skeleton key={item} className="h-16 rounded-none" />)}</div>
             : projects.length === 0 ? <EmptyState icon={FolderGit2} title="No projects yet" description="Add a project to your workspace to deploy it to production." />
               : visibleProjects.length === 0 ? <EmptyState icon={SearchX} title="No matches" description={`No project matches “${query}”.`} />
                 : <ListGroup>{visibleProjects.map((project) => <ProductionProjectCard key={project.id} project={project} latest={latestByProject.get(project.id)} />)}</ListGroup>}
-      </PageSection> : <PageSection className="flex flex-col gap-4">
+      </PageSection> : <PageSection key="history" className="flex flex-col gap-4">
         {history.error && history.deployments.length === 0 ? <ErrorState description={history.error} onRetry={history.reload} />
           : history.loading && history.deployments.length === 0 ? <Skeleton className="h-48 rounded-card" />
             : history.deployments.length === 0 ? <EmptyState icon={Rocket} title="No deployments yet"

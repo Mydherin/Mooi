@@ -448,8 +448,11 @@ Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a s
 - **Motion**: transform and opacity only, token durations and easings (`ease-sheet`, `ease-spring`…), global
   `prefers-reduced-motion` handling. Route changes run in view transitions where only the content panel moves,
   by direction (`app/navigation/navigationDirection`, by path depth): on phones a deeper screen slides over,
-  Back reverses it, sibling sections cross-fade without a blank frame while the new one rises into place; desktop uses a short directional fade; a fade fallback covers
-  browsers without the API, and taps pass through a running transition. The tab bar keeps its own transition layer and never disappears. Overlays animate
+  Back reverses it; desktop drill-downs use a short directional fade; a fade fallback covers browsers without
+  the API, and taps pass through a running transition. **Content arrival**: on sibling sections (and first
+  load) the old screen fades out while the new screen's real blocks rise into place staggered, top to bottom
+  (`data-enter` scopes in `styles/motion.css`: `Page`, and a `TabPanels` panel on every tab change; sticky
+  bars marked `data-page-bar` stay put); blocks that mount later (loaded content replacing a skeleton) rise too. The tab bar keeps its own transition layer and never disappears. Overlays animate
   by `data-state`; sheets follow the finger per frame, fade their scrim with the drag and finish a dismissal at
   the flick's speed.
 - **Overlays** only through `Dialog`, `Sheet` (optional `medium`/`large` detents, only for long content; a focused text field expands it to `large`),

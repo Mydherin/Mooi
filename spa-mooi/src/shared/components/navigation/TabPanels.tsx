@@ -18,18 +18,19 @@ interface TabPanelsProps {
 
 /**
  * The active tab's panel; only it is rendered. With `swipeable`, a horizontal swipe moves to the
- * neighbouring tab (it never fights vertical scroll, see `useSwipeTabs`) and the new panel slides
- * in from the side it came from.
+ * neighbouring tab (it never fights vertical scroll, see `useSwipeTabs`). Every switch, by tap or
+ * swipe, mounts the new panel as an entering scope, so its blocks rise into place one after another
+ * (`[data-enter]` in motion.css); the first panel arrives with its screen instead.
  */
 export const TabPanels = ({ ids, value, onChange, idPrefix, swipeable = false, children, className }: TabPanelsProps) => {
   const panel = useRef<HTMLDivElement>(null);
   const index = Math.max(0, ids.indexOf(value));
-  const [direction, setDirection] = useState<'start' | 'end' | null>(null);
-  const [previous, setPrevious] = useState(index);
+  const [previous, setPrevious] = useState(value);
+  const [switched, setSwitched] = useState(false);
 
-  if (previous !== index) {
-    setPrevious(index);
-    setDirection(index > previous ? 'end' : 'start');
+  if (previous !== value) {
+    setPrevious(value);
+    setSwitched(true);
   }
 
   const swipe = useSwipeTabs({
@@ -47,9 +48,9 @@ export const TabPanels = ({ ids, value, onChange, idPrefix, swipeable = false, c
       role="tabpanel"
       id={panelId(idPrefix, value)}
       aria-labelledby={tabId(idPrefix, value)}
+      data-enter={switched ? 'panel' : undefined}
       onPointerDown={swipe.onPointerDown}
-      className={cn('min-w-0', swipeable && 'touch-pan-y',
-        direction === 'end' && 'animate-slide-in-end', direction === 'start' && 'animate-slide-in-start', className)}
+      className={cn('min-w-0', swipeable && 'touch-pan-y', className)}
     >
       {children(value)}
     </div>

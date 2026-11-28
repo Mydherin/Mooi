@@ -5,15 +5,15 @@ import { consumeViewTransition } from '@/app/navigation/viewTransitionFlag';
 import { REDUCED_MOTION_QUERY } from '@/shared/hooks/mediaQueries';
 
 /** Where the arriving screen starts, matching the view-transition styles' directions. */
-const FROM: Record<NavigationDirection, string> = {
+const FROM: Record<Exclude<NavigationDirection, 'fade'>, string> = {
   push: 'translateX(24px)',
   pop: 'translateX(-24px)',
-  fade: 'translateY(12px) scale(0.99)',
 };
 
 /**
- * A new screen fades into place in its navigation direction when no view transition animated it
- * (browsers without the API). Driven by the Web Animations API on the existing container, so nothing remounts and
+ * A drill-down or Back fades the new screen into place in its direction when no view transition
+ * animated it (browsers without the API). Sibling sections need nothing here: their blocks rise on
+ * their own (`[data-enter]` in motion.css). Driven by the Web Animations API on the existing container, so nothing remounts and
  * only opacity and transform change, which the compositor handles without layout or paint.
  */
 export const useRouteFadeFallback = (container: RefObject<HTMLElement | null>): void => {
@@ -26,9 +26,10 @@ export const useRouteFadeFallback = (container: RefObject<HTMLElement | null>): 
       return;
     }
     const element = container.current;
-    if (consumeViewTransition() || !element || window.matchMedia(REDUCED_MOTION_QUERY).matches || typeof element.animate !== 'function') return;
+    const direction = navigationDirection();
+    if (consumeViewTransition() || direction === 'fade' || !element || window.matchMedia(REDUCED_MOTION_QUERY).matches || typeof element.animate !== 'function') return;
     const animation = element.animate(
-      [{ opacity: 0.001, transform: FROM[navigationDirection()] }, { opacity: 1, transform: 'none' }],
+      [{ opacity: 0.001, transform: FROM[direction] }, { opacity: 1, transform: 'none' }],
       { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
     );
     return () => animation.cancel();

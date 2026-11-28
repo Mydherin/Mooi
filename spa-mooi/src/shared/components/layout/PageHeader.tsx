@@ -46,7 +46,7 @@ export const PageHeader = ({ title, subtitle, eyebrow, back, status, leading, ac
 
   return (
     <>
-      <header className={cn('sticky top-0 z-header transition-[background-color,border-color] duration-200',
+      <header data-page-bar className={cn('sticky top-0 z-header transition-[background-color,border-color] duration-200',
         compactTitleVisible ? 'border-b border-line bg-frosted' : 'border-b border-transparent bg-canvas', 'lg:static lg:border-transparent lg:bg-transparent lg:backdrop-filter-none', className)}>
         <div className="flex h-14 min-w-0 items-center gap-2 px-gutter lg:h-auto lg:items-start lg:pt-7 lg:pb-2">
           {back ? <BackButton back={back} compact={compactTitleVisible} className="lg:hidden" /> : null}
@@ -80,7 +80,7 @@ export const PageHeader = ({ title, subtitle, eyebrow, back, status, leading, ac
         </div>
       ) : null}
       {children ? (
-        <div className="sticky top-14 z-header min-w-0 border-b border-line bg-frosted px-gutter py-2 lg:static lg:border-transparent lg:bg-transparent lg:backdrop-filter-none">
+        <div data-page-bar className="sticky top-14 z-header min-w-0 border-b border-line bg-frosted px-gutter py-2 lg:static lg:border-transparent lg:bg-transparent lg:backdrop-filter-none">
           {children}
         </div>
       ) : null}

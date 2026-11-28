@@ -13,10 +13,10 @@ const widths = { narrow: 'max-w-2xl', default: 'max-w-6xl', wide: 'max-w-[90rem]
 /**
  * The frame of a scrolling screen: put a `PageHeader` first, then `PageSection`s. It sets the
  * gutters (16/24/32 px with safe areas), the max width and the bottom space that clears the tab
- * bar and the home indicator.
+ * bar and the home indicator. Its blocks rise into place on arrival (`[data-enter]` in motion.css).
  */
 export const Page = ({ children, width = 'default', className }: PageProps) => (
-  <div className={cn('mx-auto flex w-full min-w-0 flex-col pb-[calc(2rem+var(--safe-bottom))]', widths[width], className)}>
+  <div data-enter="page" className={cn('mx-auto flex w-full min-w-0 flex-col pb-[calc(2rem+var(--safe-bottom))]', widths[width], className)}>
     {children}
   </div>
 );
