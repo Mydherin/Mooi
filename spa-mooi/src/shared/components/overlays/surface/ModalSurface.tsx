@@ -49,19 +49,20 @@ export const ModalSurface = ({ open, onClose, dismissible, presentation, labelle
   widthClassName, detents, initialFocus, scroller, children }: ModalSurfaceProps) => {
   const layer = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
+  const scrim = useRef<HTMLDivElement>(null);
   const { mounted, state } = usePresence(open, EXIT_MS[presentation]);
   const dismiss = () => { if (dismissible) onClose(); };
 
   useOverlay({ open, onDismiss: onClose, modal: true, layer, dismissible });
   useFocusTrap(surface, { active: open, initialFocus });
-  const { handleProps } = useSheetDrag({ panel: surface, scroller, enabled: open && presentation === 'sheet' && dismissible, onDismiss: onClose, detents });
+  const { handleProps } = useSheetDrag({ panel: surface, scrim, scroller, enabled: open && presentation === 'sheet' && dismissible, onDismiss: onClose, detents });
 
   if (!mounted) return null;
 
   return (
     <OverlayPortal>
       <div ref={layer} className={cn('fixed inset-x-0 top-(--app-offset) flex h-app', layout[presentation])}>
-        <div aria-hidden data-overlay="scrim" data-state={state} onClick={dismiss}
+        <div ref={scrim} aria-hidden data-overlay="scrim" data-state={state} onClick={dismiss}
           className="absolute inset-0 touch-none bg-scrim" />
         <div
           ref={surface}

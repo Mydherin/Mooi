@@ -6,6 +6,8 @@ import { createVelocityTracker } from '@/shared/gestures/velocityTracker';
 
 interface UseSheetDragOptions {
   panel: RefObject<HTMLElement | null>;
+  /** The backdrop: it fades with the distance dragged, so the page reappears under the finger. */
+  scrim: RefObject<HTMLElement | null>;
   /** The sheet's body scroller: pulling down from its top drags the sheet instead. */
   scroller: RefObject<HTMLElement | null>;
   enabled: boolean;
@@ -18,17 +20,29 @@ const PROJECTION_MS = 180;
 
 const settle = 'translate var(--duration-slow) var(--ease-sheet)';
 
+/** A dismissing sheet keeps the flick's speed (px/ms) and never outlasts the exit (`EXIT_MS.sheet`). */
+const MIN_DISMISS_SPEED = 1.6;
+const MAX_DISMISS_MS = 220;
+const MIN_DISMISS_MS = 110;
+
 /**
  * Drag-to-dismiss and detents for a bottom sheet. The grabber and header (`handleProps`) drag it
  * with pointer events; the body hands over to the sheet when pulled down from its top (or up while
  * a larger detent is left), with touch events, because the browser would otherwise claim that
  * gesture for scrolling. The sheet resists past its top (rubber band), snaps to the detent nearest
- * to where the release velocity projects it, and dismisses below the lowest one.
+ * to where the release velocity projects it, and dismisses below the lowest one, carrying on at the
+ * speed of the flick. Moves are applied once per frame with the height read once per drag, so the
+ * finger is followed on the compositor without forcing layout.
  */
-export const useSheetDrag = ({ panel, scroller, enabled, onDismiss, detents }: UseSheetDragOptions) => {
+export const useSheetDrag = ({ panel, scrim, scroller, enabled, onDismiss, detents }: UseSheetDragOptions) => {
   const rest = useRef(0);
   const latest = useRef(onDismiss);
   latest.current = onDismiss;
+  const height = useRef(0);
+  /** The lowest resting offset during a drag: the scrim fades only below it. */
+  const floor = useRef(0);
+  const frame = useRef(0);
+  const pending = useRef(0);
 
   const offsets = (): number[] => {
     const height = panel.current?.offsetHeight ?? 0;
@@ -37,40 +51,74 @@ export const useSheetDrag = ({ panel, scroller, enabled, onDismiss, detents }: U
     return [...new Set(detents.map((detent) => (detent === 'large' ? 0 : Math.max(0, height - viewport * 0.5))))].sort((a, b) => a - b);
   };
 
-  const place = (offset: number, animate: boolean) => {
+  const place = (offset: number, transition: string | null) => {
     const element = panel.current;
     if (!element) return;
-    element.style.transition = animate ? settle : 'none';
+    element.style.transition = transition ?? 'none';
     element.style.translate = offset === 0 ? '' : `0 ${offset}px`;
+    const backdrop = scrim.current;
+    if (backdrop) {
+      backdrop.style.transition = transition ? transition.replace('translate', 'opacity') : 'none';
+      const span = height.current - floor.current;
+      backdrop.style.opacity = !height.current || offset <= floor.current || span <= 0 ? ''
+        : String(Math.max(0, 1 - (offset - floor.current) / span));
+    }
+  };
+
+  const cancelFrame = () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
   };
 
   const move = (dy: number) => {
-    const height = panel.current?.offsetHeight ?? 1;
+    if (!height.current) {
+      height.current = panel.current?.offsetHeight ?? 1;
+      floor.current = offsets().at(-1) ?? 0;
+    }
     const next = rest.current + dy;
-    place(next < 0 ? rubberBand(next, height) : next, false);
+    pending.current = next < 0 ? rubberBand(next, height.current) : next;
+    if (!frame.current) frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      place(pending.current, null);
+    });
   };
 
   const release = (dy: number, vy: number) => {
-    const height = panel.current?.offsetHeight ?? 1;
+    cancelFrame();
+    const full = height.current || (panel.current?.offsetHeight ?? 1);
+    height.current = 0;
     const stops = offsets();
     const lowest = stops.at(-1) ?? 0;
-    const projected = rest.current + dy + vy * PROJECTION_MS;
-    if (projected > lowest + Math.min(height * 0.3, 160) || (vy > 0.9 && dy > 0 && rest.current === lowest)) {
+    const current = rest.current + dy;
+    const projected = current + vy * PROJECTION_MS;
+    if (projected > lowest + Math.min(full * 0.3, 160) || (vy > 0.9 && dy > 0 && rest.current === lowest)) {
+      const remaining = Math.max(0, full - current);
+      const ms = Math.min(MAX_DISMISS_MS, Math.max(MIN_DISMISS_MS, remaining / Math.max(vy, MIN_DISMISS_SPEED)));
+      // The exit keyframes would restart from the top: the sheet finishes the gesture itself instead.
+      panel.current?.setAttribute('data-drag-dismiss', '');
+      height.current = full;
+      floor.current = lowest;
+      place(full, `translate ${ms}ms cubic-bezier(0.2, 0.6, 0.35, 1)`);
+      height.current = 0;
       latest.current();
       return;
     }
     const nearest = stops.reduce((best, stop) => (Math.abs(stop - projected) < Math.abs(best - projected) ? stop : best), stops[0] ?? 0);
     rest.current = nearest;
-    place(nearest, true);
+    place(nearest, settle);
   };
 
   // The first detent is where the sheet opens; placed once per opening (`move`/`release` read refs only).
+  // Reopened during its exit, the same panel drops what the last drag left behind.
   useLayoutEffect(() => {
-    if (!enabled || !detents?.length) return;
-    const first = detents[0] === 'large' ? 0 : offsets().at(-1) ?? 0;
+    if (!enabled) return;
+    panel.current?.removeAttribute('data-drag-dismiss');
+    const first = !detents?.length || detents[0] === 'large' ? 0 : offsets().at(-1) ?? 0;
     rest.current = first;
-    place(first, false);
+    place(first, null);
   }, [enabled]);
+
+  useEffect(() => cancelFrame, []);
 
   useEffect(() => {
     const element = scroller.current;
@@ -137,7 +185,11 @@ export const useSheetDrag = ({ panel, scroller, enabled, onDismiss, detents }: U
       && event.target.closest('button, a, input, textarea, select, [role="tab"]') === null,
     onMove: ({ dy }) => move(dy),
     onEnd: ({ dy, vy }) => release(dy, vy),
-    onCancel: () => place(rest.current, true),
+    onCancel: () => {
+      cancelFrame();
+      height.current = 0;
+      place(rest.current, settle);
+    },
   });
 
   return { handleProps };

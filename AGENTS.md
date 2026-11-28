@@ -11,7 +11,8 @@ for the whole platform described here, and never build something that blocks or 
   the implementation differs from this file, new work aligns with this file, never the other way round.
 - **Sections**: *Context* (high-level vision), *Functional guidelines* (what every capability does),
   *Non-functional guidelines* (quality bar: experience, performance, security, scalability) and *Technical
-  guidelines* (architecture, code, deployment channels, testing). *Current work* points to long-running work.
+  guidelines* (architecture, code, deployment channels, testing). *Current work*, present only while
+  long-running work is under way, points to it.
 
 ## Keeping this file current (mandatory)
 
@@ -21,6 +22,8 @@ User requests are what evolve Mooi, so every request also maintains this file, i
 - **Change** what the request redefines, wherever it is stated, so no section contradicts another.
 - **Remove** what the request drops or replaces; never leave obsolete statements behind.
 - **Keep** the file untouched when the request only implements, fixes or refines what is already stated.
+- **Only documentation**: functional and technical guidelines live here and nowhere else; never add other
+  documentation files (only `docs/TODOS.md` and temporary handover files exist besides this one).
 - **Place** each fact in exactly one section (the one listed above that owns it) and refer to it from
   elsewhere instead of repeating it. Keep the existing structure; add a subsection only for a new area.
 - **Write** precisely and concisely: lasting decisions in present tense, no change logs, no dates, no
@@ -28,10 +31,6 @@ User requests are what evolve Mooi, so every request also maintains this file, i
   shape future work (contracts, names, patterns, boundaries).
 - Temporary pointers (*Current work*, *In-progress work* from a context handover) are removed as soon as
   their task is done.
-
-# In-progress work
-
-- docs/progress/2026-11-28-ui-refactor-phase3.md: finishing the SPA UI/UX refactor (typecheck green; phase 3 foundation sweep, then build, E2E and close). Interrupted task, temporary: read that file first and continue from it without re-exploring; once the task is complete, delete the file and this line (and this section when it is empty) in the same change, before reporting the task done.
 
 # Context
 
@@ -80,14 +79,6 @@ User requests are what evolve Mooi, so every request also maintains this file, i
 - **Dev ↔ local ↔ production compatibility**: any deployment setup works in Mooi dev sessions, in local runs
   without Mooi (e.g. Claude Code directly) and in production. Setup prompts enforce it.
 - **Isolation by default**: users, tenants, sessions, deployments and secrets never overlap or leak.
-
-# Current work
-
-- **Software Factory** end-to-end verification: when asked to continue it, read
-  `docs/plans/software-factory/PHASE.md`, then follow its session protocol (first milestone not `done`:
-  `10-e2e-verification`, which the user asked to test in the preview). Other requests ignore this pointer.
-- **SPA UI/UX refactor**: when asked to continue it, read `docs/plans/ui-refactor/PLAN.md` and resume from
-  its first unchecked phase. Other requests ignore this pointer.
 
 # Functional guidelines
 
@@ -346,8 +337,8 @@ User requests are what evolve Mooi, so every request also maintains this file, i
 
 Every screen is built for phones first and must feel like a polished native app, then scales up to desktop.
 
-- **Impressive and modern**: one design system (shared tokens and `shared/components`), light and dark
-  themes. Every state change has a meaningful transition that is light and fluid, never heavy, and honours
+- **Impressive and modern**: one design system (shared tokens and `shared/components`, see *Frontend*), light
+  and dark themes. Every state change has a meaningful transition that is light and fluid, never heavy, and honours
   `prefers-reduced-motion`. Loading, empty and error states are designed.
 - **Mobile first**: design at 360 px, then enhance for tablet and desktop. Every feature is fully usable on
   both; nothing is desktop-only or hover-only.
@@ -436,6 +427,49 @@ Applies to every service and language. Existing code that breaks a rule is fixed
   business rules and access checks live on the server, never only in the client.
 - **Maintainable**: reuse before writing; match the surrounding idioms; small, typed, explicit APIs; names
   state intent; comments explain why, not what; no dead code, no speculative abstractions.
+
+## Frontend (`spa-mooi`)
+
+Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a shared API keeps it current.
+
+- **Layout**: `app/` (router with one lazy chunk per screen, navigation guards), `layouts/app/` (shell: desktop
+  sidebar and breadcrumb top bar; phone tab bar with Projects, Sessions, To-dos, Deployments and a More sheet),
+  `shared/components/{actions,brand,data-display,feedback,forms,layout,navigation,overlays}`, `shared/gestures`,
+  `shared/hooks`, `features/<name>/`. `main` is the only page scroller (no sideways scroll, scroll restored per
+  history entry); immersive routes (`handle: { immersive: true }`: session, deployment, backup) own their header.
+- **Tokens only** (`styles/`), never raw values: surfaces `canvas|surface|surface-2|surface-3`, text
+  `ink|ink-muted|ink-subtle`, status tones with `-soft`/`-dot`, `bg-frosted` bars; text styles `text-display`
+  (brand hero only), `text-large-title`, `title`, `headline`, `body`, `callout`, `footnote`, `caption`, `mono`,
+  `input` (16 px, every field); radii `chip|control|card|panel|sheet`; shadows `card|raised|pop|sheet|edge`;
+  layers `z-sticky|z-header|z-nav`, overlays always in `#overlays`. Variants `dark:`, `keyboard:`, `composing:`,
+  `hover-device:` (wraps every hover style), `touch:`. Viewport `h-app`, `--safe-*`, `--tab-bar-space`; never
+  `100vh`.
+- **Motion**: transform and opacity only, token durations and easings (`ease-sheet`, `ease-spring`…), global
+  `prefers-reduced-motion` handling. Route changes run in view transitions where only the content panel moves,
+  by direction (`app/navigation/navigationDirection`, by path depth): on phones a deeper screen slides over,
+  Back reverses it, sibling sections fade through; desktop uses a short directional fade; a fade fallback covers
+  browsers without the API. The tab bar keeps its own transition layer and never disappears. Overlays animate
+  by `data-state`; sheets follow the finger per frame, fade their scrim with the drag and finish a dismissal at
+  the flick's speed.
+- **Overlays** only through `Dialog`, `Sheet` (optional `medium`/`large` detents, only for long content),
+  `Menu`, `Popover`, `Select`/`SelectField`, `Tooltip`, `ConfirmDialog` and `toast()`; never hand-made
+  dropdowns, own portals or native `<select>`. They share one stack: the topmost handles Escape, outside
+  presses and Back, background goes inert, focus is trapped and returned, and `onClose` only closes.
+- **Screens**: `Page` + `PageHeader` (large title on phones, sticky children row) + `PageSection`; header actions
+  in `ResponsiveActions` (one or two primary inline on phones, the rest and destructive ones last in the menu);
+  `Tabs` for 4+ views, `SegmentedControl` for 2–3, kept in the URL with `useTabParam`.
+- **Data**: `ListGroup` + memoised `ListRow` (≥ 52 px, `swipeActions` always mirrored in a `Menu` or long press;
+  never a button in the `trailing` of a clickable row), `Card` (never nested), `Badge`, `StatusDot`, `Stat`
+  (`grid grid-cols-2 gap-3 lg:grid-cols-4`), `TruncatedText`, `CompactNumber`. States: `Skeleton`/`Spinner`,
+  `EmptyState`, `ErrorState`/`Alert`; destructive actions through `ConfirmDialog`; draft-holding overlays mount
+  conditionally with a `key`.
+- **Forms**: `TextField`, `TextArea`, `Switch`, `Checkbox`, `SearchInput`, `SelectField` for labelled pickers,
+  always with `type`, `inputMode`, `enterKeyHint` and `autoComplete`; errors under the field, form failures in
+  an `Alert`. `Button`/`IconButton` (labelled) give 44 px targets and a `loading` state.
+- **Feature reuse**: production and backups share `features/production/components/operation/` and
+  `lib/operationTabs`; a new operation-style feature reuses them.
+- **Stores**: narrow Zustand selectors, never fresh objects from a selector (`useShallow` when picking several),
+  actions read with `getState()` in handlers.
 
 ## Deployment channels
 

@@ -10,8 +10,11 @@ import type { RouteHandle } from '@/shared/types/RouteHandle';
 
 const immersive: RouteHandle = { immersive: true };
 
+/** Rendered while the first screen's chunk loads; the shell is already on screen, so nothing more is needed. */
+const Blank = () => null;
+
 /** Each screen is its own chunk, loaded when first visited: the shell starts with only what it shows. */
-const screen = (load: () => Promise<{ Component: () => ReactNode }>) => ({ lazy: load });
+const screen = (load: () => Promise<{ Component: () => ReactNode }>) => ({ lazy: load, HydrateFallback: Blank });
 
 /**
  * Every screen lives behind a session. The application is a workspace, not a site: there is nothing

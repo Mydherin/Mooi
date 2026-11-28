@@ -32,7 +32,7 @@ export const AppMoreSheet = ({ open, onClose, links }: AppMoreSheetProps) => {
   const { busy, signOutHere } = useSignOut();
 
   return (
-    <Sheet open={open} onClose={onClose} title="More" detents={['medium', 'large']}>
+    <Sheet open={open} onClose={onClose} title="More">
       <div className="flex flex-col gap-6">
         {player ? <div className="-mx-1 overflow-hidden rounded-card border border-line bg-surface-2/50"><AccountSummary player={player} /></div> : null}
 

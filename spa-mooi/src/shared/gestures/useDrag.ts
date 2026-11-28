@@ -85,7 +85,8 @@ export const useDrag = (options: UseDragOptions): { onPointerDown: (event: React
           return;
         }
         dragging = true;
-        element.setPointerCapture(pointerId);
+        // Capture keeps the moves coming outside the element; a pointer already gone just drags uncaptured.
+        try { element.setPointerCapture(pointerId); } catch { /* window listeners still track it */ }
       }
       if (dragging) {
         if (moveEvent.cancelable) moveEvent.preventDefault();

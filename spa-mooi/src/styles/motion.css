@@ -46,6 +46,11 @@
     to { opacity: 0; }
   }
 
+  /* From the current opacity, whatever it is, to transparent. */
+  @keyframes fade-away {
+    to { opacity: 0; }
+  }
+
   @keyframes pulse-soft {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.35; }
@@ -137,10 +142,13 @@
 }
 
 /* Overlay surfaces: enter on mount, exit while kept mounted by `usePresence`. */
-[data-overlay='scrim'][data-state='open'] { animation: fade-in var(--duration-base) var(--ease-standard) both; }
-[data-overlay='scrim'][data-state='closed'] { animation: fade-out var(--duration-base) var(--ease-exit) both; }
+/* The scrim's opacity follows a sheet drag once open (no forwards fill) and fades out from wherever it is. */
+[data-overlay='scrim'][data-state='open'] { animation: fade-in var(--duration-base) var(--ease-standard) backwards; }
+[data-overlay='scrim'][data-state='closed'] { animation: fade-away var(--duration-base) var(--ease-exit) both; }
 [data-overlay='sheet'][data-state='open'] { animation: sheet-in var(--duration-sheet) var(--ease-sheet) both; }
 [data-overlay='sheet'][data-state='closed'] { animation: sheet-out var(--duration-base) var(--ease-exit) both; }
+/* A sheet dismissed by dragging finishes the gesture with its own velocity-matched transition. */
+[data-overlay='sheet'][data-state='closed'][data-drag-dismiss] { animation: none; }
 [data-overlay='side'][data-state='open'] { animation: side-in var(--duration-slow) var(--ease-sheet) both; }
 [data-overlay='side'][data-state='closed'] { animation: side-out var(--duration-base) var(--ease-exit) both; }
 [data-overlay='center'][data-state='open'] { animation: dialog-in var(--duration-base) var(--ease-out-expo) both; }
@@ -151,21 +159,97 @@
 [data-overlay='toast'][data-state='closed'] { animation: fade-out var(--duration-fast) var(--ease-exit) both; }
 
 /*
- * Route transitions (View Transitions API, enabled per navigation in `app/router`): only the
- * content panel (`view-transition-name: page`) cross-fades with a few pixels of travel; the shell
- * (sidebar, tab bar) stays put.
+ * Route transitions (View Transitions API, see `app/navigation/installNavigationGuards`). Only the
+ * content panel (`view-transition-name: page`) moves, following the direction on `:root[data-nav]`:
+ * on phones a deeper screen slides over the current one (which recedes and dims), Back reverses it and
+ * sibling sections fade through; on desktop the same directions are a short fade with a hint of travel.
+ * The tab bar has its own layer above the page, so it stays on screen, untouched, through every change;
+ * it is painted opaque while a transition runs because snapshots cannot blur what lies behind them.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
 }
 
+::view-transition-old(page),
+::view-transition-new(page) {
+  mix-blend-mode: normal;
+  backface-visibility: hidden;
+}
+
 ::view-transition-old(page) {
-  animation: fade-out var(--duration-fast) var(--ease-exit) both;
+  animation: fade-out var(--duration-instant) var(--ease-exit) both;
 }
 
 ::view-transition-new(page) {
-  animation: fade-up var(--duration-base) var(--ease-out-expo) both;
+  animation: page-fade-through var(--duration-base) var(--ease-out-expo) 50ms both;
+}
+
+:root[data-nav='push']::view-transition-new(page) { animation: page-nudge-end var(--duration-base) var(--ease-out-expo) both; }
+:root[data-nav='pop']::view-transition-new(page) { animation: page-nudge-start var(--duration-base) var(--ease-out-expo) both; }
+
+@media (max-width: 1023px) {
+  :root[data-nav='push']::view-transition-old(page) { animation: page-recede var(--duration-slow) var(--ease-sheet) both; }
+  :root[data-nav='push']::view-transition-new(page) {
+    animation: page-push-in var(--duration-slow) var(--ease-sheet) both;
+    box-shadow: var(--shadow-edge);
+  }
+  :root[data-nav='pop']::view-transition-old(page) {
+    z-index: 1;
+    animation: page-pop-out var(--duration-slow) var(--ease-sheet) both;
+    box-shadow: var(--shadow-edge);
+  }
+  :root[data-nav='pop']::view-transition-new(page) { animation: page-recede var(--duration-slow) var(--ease-sheet) reverse both; }
+}
+
+/*
+ * The live bar shows as is (its active pill springs on its own). Its layer sits above the page, so
+ * when an immersive screen hides it the bar recedes and fades out fast, ahead of the incoming page,
+ * and when it comes back it follows the outgoing screen in.
+ */
+::view-transition-old(tab-bar) { display: none; }
+::view-transition-new(tab-bar) { animation: none; }
+::view-transition-old(tab-bar):only-child { display: block; animation: page-bar-leave var(--duration-base) var(--ease-sheet) both; }
+::view-transition-new(tab-bar):only-child { animation: page-bar-leave var(--duration-base) var(--ease-sheet) var(--duration-instant) reverse both; }
+
+@supports selector(:active-view-transition) {
+  :root:active-view-transition [data-tab-bar-nav] {
+    background-color: var(--surface);
+  }
+}
+
+@keyframes page-fade-through {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes page-nudge-end {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes page-nudge-start {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes page-push-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+
+@keyframes page-pop-out {
+  from { transform: none; }
+  to { transform: translateX(100%); }
+}
+
+@keyframes page-bar-leave {
+  to { transform: translateX(-28%); opacity: 0; }
+}
+
+@keyframes page-recede {
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(-28%); opacity: 0.4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
