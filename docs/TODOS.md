@@ -1,5 +1,6 @@
 # TODOs
 
+- [ ] Transiciones poco fluidas, poco fotogramas
 - [/] Transiciones inexistentes y carga lenta entre tabs
 - [/] Input texts ocultos por keyboard
 - [ ] Full power agent
