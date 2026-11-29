@@ -76,7 +76,7 @@ export const ProductionReleaseDialog = ({ projectId, defaultBranch, busy, error,
               {selected === release.tag ? <Check aria-hidden className="size-4 shrink-0 text-ink" /> : null}
             </button>
           </li>)}
-        </ul> : <TextField label="Version" value={tag} onChange={setTag} disabled={busy} placeholder="v1.0.0" mono
+        </ul> : <TextField label="Version" type="text" value={tag} onChange={setTag} disabled={busy} placeholder="v1.0.0" mono
           autoCapitalize="none" autoComplete="off" spellCheck={false} enterKeyHint="go"
           error={tag.length > 0 && !valid ? 'Start with a letter or digit; use only letters, digits, dots, dashes and underscores (e.g. v1.2.3).' : undefined}
           hint={`Published on GitHub from the latest ${defaultBranch ?? 'default branch'} commit when the deployment starts.`} />}

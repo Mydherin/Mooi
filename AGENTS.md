@@ -372,7 +372,13 @@ Every screen is built for phones first and must feel like a polished native app,
   place themselves from the frame left once the keyboard is gone. When the keyboard opens the header stays, unless
   the screen left is too short for it while writing a message (`composing:`), and the focused field stays
   in view with its context (last messages, suggestions, send and validation feedback); nothing sits
-  behind the keyboard.
+  behind the keyboard. Every text field follows this one pattern wherever it lives (page, chat, sheet,
+  dialog, picker sheet), so it is fixed in the shared layers, never per screen: a docked surface that
+  changes height as the keyboard moves (the home-indicator inset going away, a sheet that no longer
+  fits) never opens a gap or jumps. Sheets continue their surface below their edge, and their action
+  bars are docks of their own that ride the keyboard while the body gives up the height. Overlays leave
+  focus with a field that took it as it mounted (`autoFocus`), so no keyboard rises and falls for
+  nothing.
   Inputs set `type`, `inputmode`, `enterkeyhint` and `autocomplete`, with text of at least 16 px (no iOS zoom).
 - **Accessible**: semantic HTML, labelled controls, visible focus, full keyboard operation, WCAG AA contrast.
 

@@ -3,7 +3,10 @@ import { focusableWithin } from '@/shared/components/overlays/stack/focusable';
 
 interface UseFocusTrapOptions {
   active: boolean;
-  /** What takes focus on open; the container itself by default (no stray ring, no keyboard popping up). */
+  /**
+   * What takes focus on open; otherwise a field inside that focused itself (`autoFocus`), else the
+   * container itself (no stray ring, no keyboard popping up).
+   */
   initialFocus?: RefObject<HTMLElement | null>;
 }
 
@@ -16,7 +19,9 @@ export const useFocusTrap = (container: RefObject<HTMLElement | null>, { active,
   useEffect(() => {
     const element = container.current;
     if (!active || !element) return;
-    (initialFocus?.current ?? element).focus({ preventScroll: true });
+    // A field that took focus as it mounted (`autoFocus`) keeps it: moving focus away would blur it
+    // the instant its keyboard starts rising, and the layout would rise and fall for nothing.
+    if (initialFocus?.current || !element.contains(document.activeElement)) (initialFocus?.current ?? element).focus({ preventScroll: true });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;

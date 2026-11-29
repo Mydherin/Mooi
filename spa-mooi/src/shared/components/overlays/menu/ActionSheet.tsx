@@ -42,7 +42,7 @@ export const ActionSheet = ({ open, onClose, label, header, sections, onSelect }
           </div>
         ))}
       </div>
-      <div className="shrink-0 border-t border-line px-3 pt-2 pb-[calc(0.5rem+var(--safe-bottom))]">
+      <div data-keyboard-dock className="shrink-0 border-t border-line bg-surface px-3 pt-2 pb-[calc(0.5rem+var(--safe-bottom))]">
         <button type="button" onClick={onClose}
           className="flex h-13 w-full items-center justify-center rounded-card bg-surface-2 text-body font-semibold text-ink transition active:scale-[0.98] active:bg-surface-3">
           Cancel

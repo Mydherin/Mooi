@@ -33,10 +33,11 @@ const layout: Record<ModalPresentation, string> = {
   side: 'justify-end',
 };
 
+/** Sheets never clip: their surface bleeds below their edge (see below); the body is the only scroller. */
 const panel: Record<ModalPresentation, string> = {
   sheet: 'w-full max-h-[calc(100%-var(--safe-top)-0.75rem)] rounded-t-sheet border-t border-line shadow-sheet',
-  center: 'w-full max-h-full rounded-panel border border-line shadow-pop',
-  side: 'h-full w-[min(28rem,100%)] border-l border-line pt-(--safe-top) shadow-pop',
+  center: 'w-full max-h-full overflow-hidden rounded-panel border border-line shadow-pop',
+  side: 'h-full w-[min(28rem,100%)] overflow-hidden border-l border-line pt-(--safe-top) shadow-pop',
 };
 
 /**
@@ -44,6 +45,11 @@ const panel: Record<ModalPresentation, string> = {
  * the overlay stack (Escape, Back, inert background), a focus trap, enter/exit motion and, for
  * sheets, drag-to-dismiss with optional detents. The layer follows the visible viewport, so a
  * sheet always sits above the on-screen keyboard.
+ *
+ * A sheet's surface continues below its bottom edge, as native sheets do: when the keyboard rises the
+ * sheet loses height in that same frame (the home-indicator inset, or room it no longer fits in) while
+ * it slides up with the keyboard (`keyboardMotion`), and a rubber band lifts it past its rest; the
+ * bleed fills the space opened under it with the sheet itself instead of the page.
  */
 export const ModalSurface = ({ open, onClose, dismissible, presentation, labelledBy, describedBy, role = 'dialog',
   widthClassName, detents, initialFocus, scroller, children }: ModalSurfaceProps) => {
@@ -75,15 +81,16 @@ export const ModalSurface = ({ open, onClose, dismissible, presentation, labelle
           data-state={state}
           data-keyboard-dock
           onPointerDown={presentation === 'sheet' ? handleProps.onPointerDown : undefined}
-          className={cn('relative flex min-h-0 flex-col overflow-hidden bg-surface text-ink outline-none will-change-transform',
+          className={cn('relative flex min-h-0 flex-col bg-surface text-ink outline-none will-change-transform',
             panel[presentation], presentation === 'sheet' && Boolean(detents?.length) && 'h-[calc(100%-var(--safe-top)-0.75rem)]',
             presentation !== 'sheet' && widthClassName)}
         >
-          {presentation === 'sheet' ? (
+          {presentation === 'sheet' ? <>
             <span aria-hidden data-sheet-handle className="absolute inset-x-0 top-0 z-sticky flex h-5 touch-none justify-center pt-2">
               <span className="h-1 w-9 rounded-full bg-line-strong" />
             </span>
-          ) : null}
+            <span aria-hidden className="pointer-events-none absolute inset-x-0 top-full h-app bg-surface" />
+          </> : null}
           {children}
         </div>
       </div>
