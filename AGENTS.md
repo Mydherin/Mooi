@@ -486,6 +486,8 @@ Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a s
   `Menu`, `Popover`, `Select`/`SelectField`, `Tooltip`, `ConfirmDialog` and `toast()`; never hand-made
   dropdowns, own portals or native `<select>`. They share one stack: the topmost handles Escape, outside
   presses and Back, background goes inert, focus is trapped and returned, and `onClose` only closes.
+  `Menu`, `Select` and `Popover` float next to their trigger only with a fine pointer and become sheets on
+  phones and touch screens (`useSheetPickers`), so any field inside them rides the keyboard with the sheet.
 - **Screens**: `Page` + `PageHeader` (large title on phones, sticky children row) + `PageSection`; header actions
   in `ResponsiveActions` (one or two primary inline on phones, the rest and destructive ones last in the menu);
   `Tabs` for 4+ views, `SegmentedControl` for 2–3, kept in the URL with `useTabParam`.

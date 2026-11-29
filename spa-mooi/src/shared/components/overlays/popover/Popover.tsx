@@ -1,9 +1,9 @@
-import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import type { MenuTriggerProps } from '@/shared/components/overlays/menu/MenuTriggerProps';
 import type { Placement } from '@/shared/components/overlays/positioning/Placement';
 import { Sheet } from '@/shared/components/overlays/sheet/Sheet';
 import { AnchoredSurface } from '@/shared/components/overlays/surface/AnchoredSurface';
-import { useIsPhone } from '@/shared/hooks/useIsPhone';
+import { useSheetPickers } from '@/shared/hooks/useSheetPickers';
 import { cn } from '@/shared/utils/cn';
 
 interface PopoverProps {
@@ -18,18 +18,23 @@ interface PopoverProps {
   placement?: Placement;
   /** Panel classes on desktop (width, padding). */
   className?: string;
+  /** No padding, for content that lays out its own sticky header and full-bleed list. */
+  flush?: boolean;
+  /** What takes focus on open with a pointer (a search field); sheets never raise the keyboard by themselves. */
+  initialFocus?: RefObject<HTMLElement | null>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
 /**
  * Interactive content anchored to its trigger (details, filters, small forms): a non-modal
- * floating panel on desktop, a bottom sheet on phones. Use `Menu` for a list of actions and
+ * floating panel with a pointer, a bottom sheet on phones and touch screens (like `Menu` and `Select`),
+ * so a field inside it always rides the on-screen keyboard with the sheet. Use `Menu` for a list of actions and
  * `Tooltip` for a read-only hint.
  */
 export const Popover = ({ label, content, children, renderTrigger, triggerClassName, placement = 'bottom-start', className,
-  open: controlledOpen, onOpenChange }: PopoverProps) => {
-  const phone = useIsPhone();
+  flush = false, initialFocus, open: controlledOpen, onOpenChange }: PopoverProps) => {
+  const sheet = useSheetPickers();
   const trigger = useRef<HTMLButtonElement>(null);
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const open = controlledOpen ?? uncontrolledOpen;
@@ -59,12 +64,12 @@ export const Popover = ({ label, content, children, renderTrigger, triggerClassN
           {children}
         </button>
       )}
-      {phone ? (
-        <Sheet open={open} onClose={close} title={label}>{body}</Sheet>
+      {sheet ? (
+        <Sheet open={open} onClose={close} title={label} flush={flush}>{body}</Sheet>
       ) : (
         <AnchoredSurface open={open} onClose={close} anchor={trigger} placement={placement} id={id} role="dialog" label={label}
-          className={cn('w-max max-w-[min(26rem,calc(100vw-1rem))]', className)}>
-          <div data-scroller className="min-h-0 overflow-y-auto overscroll-contain p-3">{body}</div>
+          initialFocus={initialFocus} className={cn('w-max max-w-[min(26rem,calc(100vw-1rem))]', className)}>
+          <div data-scroller className={cn('min-h-0 overflow-y-auto overscroll-contain', !flush && 'p-3')}>{body}</div>
         </AnchoredSurface>
       )}
     </>
