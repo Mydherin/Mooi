@@ -1,7 +1,7 @@
 # TODOs
 
 - [/] Ir hacia atrás tras crear sesión muestra creador de sesión en vez de vista sesiones
-- [ ] Ajuste de context menú, tras ocultar el keyboard, caso de las fotos
+- [/] Ajuste de context menú, tras ocultar el keyboard, caso de las fotos
 - [ ] Splash screen, vite pwa y local first con tanstsck query
 - [ ] Full power agent
 - [ ] Subagentes
