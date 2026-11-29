@@ -51,6 +51,11 @@
     z-index: var(--z-overlay);
   }
 
+  /* Overlays a navigation closes leave no trace in the snapshot of the screen left (see `overlayStack`). */
+  [data-overlay-leaving] {
+    visibility: hidden;
+  }
+
   /* Inner scrollers never chain their overscroll to the shell. */
   [data-scroller] {
     overscroll-behavior: contain;

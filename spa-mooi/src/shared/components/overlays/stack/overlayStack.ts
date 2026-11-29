@@ -147,6 +147,8 @@ const triggerOf = (entry: OverlayEntry): HTMLElement | null => {
 
 export const registerOverlay = (entry: OverlayEntry): void => {
   listen();
+  // A layer reopened during its exit is the same element: it shows again.
+  entry.layer()?.removeAttribute(LEAVING_ATTRIBUTE);
   entry.returnFocus = triggerOf(entry);
   stack.push(entry);
   pushHistory(entry);
@@ -169,18 +171,46 @@ export const unregisterOverlay = (entry: OverlayEntry): void => {
   if (focusLost && entry.returnFocus?.isConnected) entry.returnFocus.focus({ preventScroll: true });
 };
 
+/** Set on the layers of overlays a navigation leaves behind: hidden at once, before the new history entry exists. */
+const LEAVING_ATTRIBUTE = 'data-overlay-leaving';
+
+/** Resolves once a frame has been painted (at once in a hidden tab, where frames never come). */
+const nextPaint = (): Promise<void> =>
+  document.visibilityState === 'hidden' ? Promise.resolve()
+    : new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
 /**
- * Called before every router navigation (see `app/router`): pops the history entries of open
- * overlays, waits for those pops, and only then lets the navigation push or replace its own entry.
- * Without it, a link inside a sheet would leave the sheet's entry behind the new page, and a pop
- * still in flight would undo the navigation. Overlays still mounted afterwards are asked to close.
+ * Browsers keep the last painted frame of the entry being left as its snapshot, which back gestures
+ * (Android predictive back, the iOS edge swipe) show until the screen renders again. Overlays the
+ * navigation closes must not be in it, or Back seems to reopen them: they vanish and a frame paints
+ * before the push. Each layer unmounts once its owner closes it.
  */
-export const releaseOverlaysForNavigation = async (): Promise<() => void> => {
+const hideForNavigation = (entries: OverlayEntry[]): Promise<void> => {
+  entries.forEach((entry) => entry.layer()?.setAttribute(LEAVING_ATTRIBUTE, ''));
+  return nextPaint();
+};
+
+/**
+ * Called before every router navigation (see `app/navigation/installNavigationGuards`): pops the
+ * history entries of open overlays, waits for those pops, and only then lets the navigation push or
+ * replace its own entry. Without it, a link inside a sheet would leave the sheet's entry behind the
+ * new page, and a pop still in flight would undo the navigation. A navigation that pushes an entry
+ * also hides the open overlays first (see `hideForNavigation`). Overlays still mounted afterwards are
+ * asked to close.
+ */
+export const releaseOverlaysForNavigation = async ({ pushesEntry }: { pushesEntry: boolean }): Promise<() => void> => {
   const pushed = stack.filter((entry) => entry.historyPushed);
   pushed.forEach((entry) => { entry.historyPushed = false; });
   pendingPushes.length = 0;
   if (pushed.length > 0 && markerOf(window.history.state) !== undefined) popSilently(pushed.length);
+  const hidden = pushesEntry && stack.length > 0 ? hideForNavigation([...stack]) : undefined;
   if (expectedPops > 0) await new Promise<void>((resolve) => settledWaiters.push(resolve));
+  await hidden;
   const open = [...stack];
-  return () => open.reverse().forEach((entry) => { if (stack.includes(entry)) entry.dismiss(); });
+  return () => {
+    open.reverse().forEach((entry) => { if (stack.includes(entry)) entry.dismiss(); });
+    if (!hidden) return;
+    // One its owner kept open after all must not stay invisible (and modal) on the new screen.
+    void nextPaint().then(() => stack.forEach((entry) => entry.layer()?.removeAttribute(LEAVING_ATTRIBUTE)));
+  };
 };
