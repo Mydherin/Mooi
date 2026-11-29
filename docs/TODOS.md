@@ -1,6 +1,7 @@
 # TODOs
 
 - [ ] Splash screen, vite pwa y local first con tanstsck query
+- [ ] Doble aparición del elemento cuando se abre el keyboard como en la sesión
 - [ ] Full power agent
 - [ ] Subagentes
 - [ ] When you ask the chat for something and chat makes a deterministic deployment in dev session, the deployment set up message appears, and it should not appers cause that message is always when you are setting up the deployment with the agent from fisrt time (triggered from chat or from button)
@@ -20,7 +21,6 @@
 - [ ] Mejorar stt con Go (AllForOne)
 - [ ] Say how diff commits from main to previous release
 - [ ] Apply dnd in todos list with better pattern, about grabbing 1.5 secs in any place to enable in the row
-- [ ] Doble aparición del elemento cuando se abre el keyboard como en la sesión
 - [x] Adjust at ui ux level properly the session context and 5 hour limit
 - [x] Ir hacia atrás tras crear sesión muestra creador de sesión en vez de vista sesiones
 - [x] Ajuste de context menú, tras ocultar el keyboard, caso de las fotos
