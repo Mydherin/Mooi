@@ -2,7 +2,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { router } from '@/app/router';
 import { useAuthStorageSync } from '@/features/auth/hooks/useAuthStorageSync';
 import { Toaster } from '@/shared/components/feedback/toast/Toaster';
-import { useAppViewport } from '@/shared/hooks/useAppViewport';
+import { useAppViewport } from '@/shared/viewport/useAppViewport';
 import { useApplyTheme } from '@/shared/hooks/useApplyTheme';
 import { useNativeTouchGuards } from '@/shared/hooks/useNativeTouchGuards';
 

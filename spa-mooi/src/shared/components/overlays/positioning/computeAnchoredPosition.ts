@@ -1,4 +1,5 @@
 import type { Placement, PlacementAlign, PlacementSide } from '@/shared/components/overlays/positioning/Placement';
+import { useViewportStore } from '@/shared/viewport/viewportStore';
 
 export interface AnchoredPosition {
   top: number;
@@ -26,12 +27,16 @@ interface Options {
   minHeight?: number;
 }
 
-/** The visible viewport in layout coordinates: the keyboard and iOS panning shrink and move it. */
+/** The app frame in layout coordinates: the keyboard shrinks it and iOS panning moves it (`useViewportStore`). */
 export const visibleViewport = (): Bounds => {
   const viewport = window.visualViewport;
-  return viewport
-    ? { top: viewport.offsetTop, left: viewport.offsetLeft, width: viewport.width, height: viewport.height }
-    : { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
+  const frame = useViewportStore.getState();
+  return {
+    top: frame.offset,
+    left: viewport?.offsetLeft ?? 0,
+    width: viewport?.width ?? window.innerWidth,
+    height: frame.height || (viewport?.height ?? window.innerHeight),
+  };
 };
 
 const alignedLeft = (anchor: DOMRect, width: number, align: PlacementAlign): number =>

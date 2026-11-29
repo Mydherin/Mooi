@@ -1,8 +1,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 /* An on-screen keyboard is up (touch device, text field focused): chrome steps aside for the draft. */
 @custom-variant keyboard (&:where([data-keyboard], [data-keyboard] *));
-/* Writing a message (`data-compose` field focused with the keyboard up): the conversation takes the screen. */
-@custom-variant composing (&:where(:root[data-keyboard]:has([data-compose]:focus) *));
+/* Writing a message (`data-compose` field) on a screen the keyboard leaves too short for its chrome: the
+   conversation takes the screen. Set by `useAppViewport`, so it changes with the keyboard move, never mid-press. */
+@custom-variant composing (&:where(:root[data-composing] *));
 /* Fine pointer with hover (mouse, trackpad): hover-only affordances never reach touch screens. */
 @custom-variant hover-device (@media (hover: hover) and (pointer: fine));
 /* Coarse pointer (touch): bigger targets, gestures. */

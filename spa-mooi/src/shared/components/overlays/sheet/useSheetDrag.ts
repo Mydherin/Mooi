@@ -4,6 +4,7 @@ import { rubberBand } from '@/shared/gestures/rubberBand';
 import { useDrag } from '@/shared/gestures/useDrag';
 import { createVelocityTracker } from '@/shared/gestures/velocityTracker';
 import { isTextEntry } from '@/shared/utils/isTextEntry';
+import { useViewportStore } from '@/shared/viewport/viewportStore';
 
 interface UseSheetDragOptions {
   panel: RefObject<HTMLElement | null>;
@@ -49,7 +50,7 @@ export const useSheetDrag = ({ panel, scrim, scroller, enabled, onDismiss, deten
 
   const offsetOf = (detent: SheetDetent): number => {
     if (detent === 'large') return 0;
-    const viewport = window.visualViewport?.height ?? window.innerHeight;
+    const viewport = useViewportStore.getState().height || window.innerHeight;
     return Math.max(0, (panel.current?.offsetHeight ?? 0) - viewport * 0.5);
   };
 
@@ -132,27 +133,22 @@ export const useSheetDrag = ({ panel, scrim, scroller, enabled, onDismiss, deten
 
   useEffect(() => cancelFrame, []);
 
-  // The keyboard resizes the visible viewport, and the panel with it: a pixel offset taken before
-  // would push the sheet behind the keyboard. The resting detent is placed again for the new size,
-  // and typing in a sheet with detents expands it to `large`, as native sheets do with search fields.
+  // The keyboard resizes the app frame, and the panel with it: a pixel offset taken before would push
+  // the sheet behind the keyboard. The resting detent is placed again for the new size in the same
+  // frame (the layer already has it when the store changes), and typing in a sheet with detents
+  // expands it to `large`, as native sheets do with search fields.
   useEffect(() => {
     const element = panel.current;
     if (!enabled || !detents?.length || !element) return;
-    const viewport = window.visualViewport;
-    let resizeFrame = 0;
-    // Next frame: `useAppViewport` resizes the layer (`--app-height`) in its own frame, queued first.
-    const onResize = () => {
-      cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(() => { if (!height.current) restAt(restDetent.current); });
-    };
+    const unsubscribe = useViewportStore.subscribe((state, previous) => {
+      if (state.height !== previous.height && !height.current) restAt(restDetent.current);
+    });
     const onFocusIn = (event: FocusEvent) => {
       if (!height.current && isTextEntry(event.target as Element) && detents.includes('large')) restAt('large');
     };
-    viewport?.addEventListener('resize', onResize);
     element.addEventListener('focusin', onFocusIn);
     return () => {
-      cancelAnimationFrame(resizeFrame);
-      viewport?.removeEventListener('resize', onResize);
+      unsubscribe();
       element.removeEventListener('focusin', onFocusIn);
     };
   }, [enabled, detents?.join()]);

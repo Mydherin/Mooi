@@ -109,6 +109,10 @@
     1.009, 1.008, 1.007, 1.005, 1.004, 1.003, 1.002, 1.001, 1.001, 1, 1, 1);
   /* A screen's blocks landing as it arrives (`settleScreen`): a spring of damping 34 and stiffness 520
      (mass 1), sampled every 20 ms over its 360 ms, with a hint of overshoot. */
+  /* The on-screen keyboard's own slide, which docked surfaces ride (`keyboardMotion`): Android's IME
+     inset animation here, iOS's keyboard below. */
+  --duration-keyboard: 285ms;
+  --ease-keyboard: cubic-bezier(0.2, 0, 0, 1);
   --ease-settle: linear(0, 0.083, 0.26, 0.46, 0.642, 0.787, 0.892, 0.961, 1.002, 1.022, 1.029, 1.029, 1.024, 1.018,
     1.012, 1.008, 1.004, 1.002, 1);
 }
@@ -119,6 +123,14 @@
 
 @media (min-width: 1024px) {
   :root { --page-gutter: 2rem; --bar-height: 3rem; }
+}
+
+/* iOS (only its WebKit knows `-webkit-touch-callout`): the keyboard's slide is longer and front-loaded. */
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --duration-keyboard: 350ms;
+    --ease-keyboard: cubic-bezier(0.32, 0.72, 0, 1);
+  }
 }
 
 /* With the keyboard up the home indicator is hidden behind it: no inset to keep clear. */

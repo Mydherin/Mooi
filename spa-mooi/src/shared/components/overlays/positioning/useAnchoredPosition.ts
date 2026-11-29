@@ -1,6 +1,7 @@
 import { useLayoutEffect, type RefObject } from 'react';
 import { computeAnchoredPosition } from '@/shared/components/overlays/positioning/computeAnchoredPosition';
 import type { Placement } from '@/shared/components/overlays/positioning/Placement';
+import { useViewportStore } from '@/shared/viewport/viewportStore';
 
 interface Options {
   placement: Placement;
@@ -47,13 +48,14 @@ export const useAnchoredPosition = (active: boolean, anchor: RefObject<HTMLEleme
     observer.observe(target);
     window.addEventListener('scroll', schedule, true);
     window.addEventListener('resize', schedule);
-    window.visualViewport?.addEventListener('resize', schedule);
+    // The keyboard changes the app frame, not always the browser's viewport.
+    const unsubscribe = useViewportStore.subscribe(() => schedule());
     return () => {
       window.cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('scroll', schedule, true);
       window.removeEventListener('resize', schedule);
-      window.visualViewport?.removeEventListener('resize', schedule);
+      unsubscribe();
     };
   }, [active, anchor, floating, placement, gap, matchWidth]);
 };

@@ -73,6 +73,7 @@ export const ModalSurface = ({ open, onClose, dismissible, presentation, labelle
           tabIndex={-1}
           data-overlay={presentation}
           data-state={state}
+          data-keyboard-dock
           onPointerDown={presentation === 'sheet' ? handleProps.onPointerDown : undefined}
           className={cn('relative flex min-h-0 flex-col overflow-hidden bg-surface text-ink outline-none will-change-transform',
             panel[presentation], presentation === 'sheet' && Boolean(detents?.length) && 'h-[calc(100%-var(--safe-top)-0.75rem)]',

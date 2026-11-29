@@ -9,6 +9,7 @@ import type { AgentCapabilities } from '@/features/sessions/types/AgentCapabilit
 import type { SessionPendingRequest } from '@/features/sessions/types/SessionPendingRequest';
 import type { TranscriptEntry } from '@/features/sessions/types/TranscriptEntry';
 import { Spinner } from '@/shared/components/feedback/Spinner';
+import { keyboardMotion } from '@/shared/viewport/keyboardMotion';
 
 interface ChatMessageListProps {
   sessionId: string;
@@ -62,8 +63,11 @@ export const ChatMessageList = ({
       if (!list) return;
       const delta = lastHeight - list.clientHeight;
       lastHeight = list.clientHeight;
+      const before = list.scrollTop;
       if (pinned.current) list.scrollTop = list.scrollHeight;
       else if (delta !== 0) list.scrollTop += delta;
+      // A keyboard move: the messages slide with the composer instead of jumping ahead of it.
+      if (delta !== 0 && contentRef.current) keyboardMotion.follow(contentRef.current, list.scrollTop - before);
     });
     if (listRef.current) observer.observe(listRef.current);
     if (contentRef.current) observer.observe(contentRef.current);
@@ -121,7 +125,7 @@ export const ChatMessageList = ({
           </>}
         </ul>
       </div>
-      {showLatest ? <button type="button" onClick={latest} className="absolute bottom-3 left-1/2 flex min-h-10 -translate-x-1/2 animate-fade-up items-center gap-2 rounded-full border border-line bg-surface/90 px-4 text-footnote font-medium text-ink shadow-pop backdrop-blur-md transition-transform hover-device:hover:-translate-y-0.5 active:scale-95"><ArrowDown className="size-4" />Latest messages</button> : null}
+      {showLatest ? <button type="button" onClick={latest} data-keyboard-dock className="absolute bottom-3 left-1/2 flex min-h-10 -translate-x-1/2 animate-fade-up items-center gap-2 rounded-full border border-line bg-surface/90 px-4 text-footnote font-medium text-ink shadow-pop backdrop-blur-md transition-transform hover-device:hover:-translate-y-0.5 active:scale-95"><ArrowDown className="size-4" />Latest messages</button> : null}
     </div>
   );
 };

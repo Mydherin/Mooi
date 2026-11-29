@@ -5,6 +5,7 @@ import { buttonStyles } from '@/shared/styles/buttonStyles';
 import type { ButtonSize } from '@/shared/types/ButtonSize';
 import type { ButtonVariant } from '@/shared/types/ButtonVariant';
 import { cn } from '@/shared/utils/cn';
+import { keepKeyboard } from '@/shared/viewport/keepKeyboard';
 
 interface ButtonProps {
   children: ReactNode;
@@ -21,6 +22,8 @@ interface ButtonProps {
   fullWidth?: boolean;
   className?: string;
   ariaLabel?: string;
+  /** Acts on the field being typed in (send, stop): pressing it keeps that field's keyboard up (`keepKeyboard`). */
+  keepsKeyboard?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }
 
@@ -37,6 +40,7 @@ export const Button = ({
   fullWidth = false,
   className,
   ariaLabel,
+  keepsKeyboard = false,
   ref,
 }: ButtonProps) => (
   <button
@@ -44,6 +48,7 @@ export const Button = ({
     type={type === 'submit' ? 'submit' : 'button'}
     form={form}
     onClick={onClick}
+    onPointerDown={keepsKeyboard ? keepKeyboard : undefined}
     disabled={disabled}
     aria-busy={loading || undefined}
     aria-label={ariaLabel}

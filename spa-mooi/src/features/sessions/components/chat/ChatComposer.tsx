@@ -17,6 +17,7 @@ import { ComposerSelect } from './ComposerSelect';
 import { Button } from '@/shared/components/actions/Button';
 import { TruncatedText } from '@/shared/components/data-display/TruncatedText';
 import { cn } from '@/shared/utils/cn';
+import { keepKeyboard } from '@/shared/viewport/keepKeyboard';
 import { compactInstructions } from '@/features/sessions/lib/compactCommand';
 
 interface ChatComposerProps {
@@ -178,7 +179,7 @@ export const ChatComposer = ({
   };
 
   return (
-    <div className="mx-auto w-full max-w-[60rem] shrink-0 px-2.5 pt-2 pb-[max(0.625rem,var(--safe-bottom))] sm:px-8 sm:pt-3 sm:pb-6">
+    <div data-keyboard-dock className="mx-auto w-full max-w-[60rem] shrink-0 px-2.5 pt-2 pb-[max(0.625rem,var(--safe-bottom))] sm:px-8 sm:pt-3 sm:pb-6">
       <div
         onDragEnter={onDragOver}
         onDragOver={onDragOver}
@@ -203,7 +204,7 @@ export const ChatComposer = ({
         {hasImages ? <ComposerImageStrip images={draft.images} onRemove={draft.remove} /> : null}
         {suggestCompact ? (
           <div className="absolute inset-x-0 bottom-full z-20 mb-2 rounded-xl border border-line bg-surface p-2 shadow-pop">
-            <button type="button" onClick={selectCompact}
+            <button type="button" onClick={selectCompact} onPointerDown={keepKeyboard}
               className="w-full rounded-lg px-3 py-2 text-left hover-device:hover:bg-surface-2 focus-visible:outline-brand">
               <span className="text-sm font-semibold text-ink">/compact</span>
               <span className="ml-2 text-xs text-ink-subtle">[optional instructions]</span>
@@ -315,6 +316,7 @@ export const ChatComposer = ({
                 onClick={() => void onInterrupt()}
                 disabled={busy || !canInterrupt}
                 ariaLabel="Stop turn"
+                keepsKeyboard
                 className="size-10 shrink-0 p-0 sm:size-11"
               >
                 <Square className="size-4" />
@@ -331,6 +333,7 @@ export const ChatComposer = ({
                 onClick={submit}
                 disabled={busy || !sendable}
                 ariaLabel="Send message"
+                keepsKeyboard
                 className="size-10 shrink-0 p-0 sm:size-11"
               >
                 <ArrowUp className="size-4" />

@@ -353,14 +353,24 @@ Every screen is built for phones first and must feel like a polished native app,
 - **Gestures**: use the native gesture wherever users expect it (swipe to dismiss sheets or switch views,
   drag to reorder, long press for contextual actions). Gestures lock their axis and never fight scrolling,
   and each has a visible and keyboard equivalent.
-- **Virtual keyboard**: the shell follows the visual viewport (`useAppViewport`, `keyboard:` and `composing:`
-  variants), and each keyboard move is one layout change: the shell (fixed, following the visual
-  viewport) makes room in the frame a field gets focus, from the keyboard height remembered per
-  orientation (measured from the visual viewport alone), so iOS never pans the page, and gives it back in
-  the frame the field loses focus; the viewport only confirms, and while the keyboard rises the shell only
-  shrinks. Scrollers such as the chat keep their bottom edge when resized, so content shifts
-  instead of being redrawn. When the keyboard opens, the header stays, and the focused field stays in view with its
-  context (last messages, suggestions, send and validation feedback); nothing sits behind the keyboard.
+- **Virtual keyboard**: the app behaves as if it sat on a native keyboard. `shared/viewport/` owns it, and
+  nothing else reads the browser's viewport: `useAppViewport` keeps the fixed shell (`--app-height`,
+  `--app-offset`, `keyboard:` and `composing:` variants) and `useViewportStore`, which overlays place
+  themselves from. The keyboard's height comes from a `KeyboardSensor` strategy: the VirtualKeyboard API
+  where it exists (Chrome, Edge: the keyboard overlays the page and reports its exact size), the visual
+  viewport's loss elsewhere (Safari). Each keyboard move is one layout change, made as it starts: the
+  shell makes room in the frame a field gets focus, from the height that keyboard (per orientation and
+  keyboard kind) took last time, so iOS never pans, and the sensor only confirms; while the keyboard
+  rises the shell only shrinks. Surfaces docked to the bottom (`data-keyboard-dock`: composer, sheets,
+  dialogs, toasts) slide with the keyboard on its own duration and curve (`--duration-keyboard`,
+  `--ease-keyboard`, per platform; `keyboardMotion`), and scrollers such as the chat keep their bottom
+  edge and slide with them (`keyboardMotion.follow`). A press that takes focus from a field always lands:
+  the layout holds still until its click, and only then gives the room back. Controls that act on the
+  field being typed in (send, stop, dictate, suggestions) keep its keyboard up (`keepKeyboard`,
+  `Button keepsKeyboard`), as in native messaging apps. When the keyboard opens the header stays, unless
+  the screen left is too short for it while writing a message (`composing:`), and the focused field stays
+  in view with its context (last messages, suggestions, send and validation feedback); nothing sits
+  behind the keyboard.
   Inputs set `type`, `inputmode`, `enterkeyhint` and `autocomplete`, with text of at least 16 px (no iOS zoom).
 - **Accessible**: semantic HTML, labelled controls, visible focus, full keyboard operation, WCAG AA contrast.
 
