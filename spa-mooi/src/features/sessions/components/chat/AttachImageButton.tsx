@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { ImagePlus } from 'lucide-react';
 import { cn } from '@/shared/utils/cn';
+import { keepKeyboard } from '@/shared/viewport/keepKeyboard';
 
 interface AttachImageButtonProps {
   onPick: (files: File[]) => void;
@@ -23,6 +24,9 @@ export const AttachImageButton = ({ onPick, disabled = false, reason = null, cla
       <button
         type="button"
         onClick={() => input.current?.click()}
+        // The system picker's menu is anchored by the browser at the press and never follows the
+        // layout: the keyboard stays up so the composer, and the icon, stay where the menu opens.
+        onPointerDown={keepKeyboard}
         disabled={disabled || Boolean(reason)}
         aria-label={label}
         title={label}

@@ -367,7 +367,9 @@ Every screen is built for phones first and must feel like a polished native app,
   edge and slide with them (`keyboardMotion.follow`). A press that takes focus from a field always lands:
   the layout holds still until its click, and only then gives the room back. Controls that act on the
   field being typed in (send, stop, dictate, suggestions) keep its keyboard up (`keepKeyboard`,
-  `Button keepsKeyboard`), as in native messaging apps. When the keyboard opens the header stays, unless
+  `Button keepsKeyboard`), as in native messaging apps; so do controls that open a system picker
+  (attaching images), whose menu the browser anchors at the press and never moves. Mooi's own overlays
+  place themselves from the frame left once the keyboard is gone. When the keyboard opens the header stays, unless
   the screen left is too short for it while writing a message (`composing:`), and the focused field stays
   in view with its context (last messages, suggestions, send and validation feedback); nothing sits
   behind the keyboard.
