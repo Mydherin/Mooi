@@ -21,4 +21,5 @@ export const emptyTranscriptState = (): SessionTranscriptState => ({
   lastMerge: null,
   lastSeq: 0,
   streamState: 'closed',
+  synced: false,
 });

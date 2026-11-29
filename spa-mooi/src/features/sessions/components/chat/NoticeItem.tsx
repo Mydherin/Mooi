@@ -9,7 +9,7 @@ type NoticeEntry = Extract<TranscriptEntry, { kind: 'notice' }>;
 export const NoticeItem = ({ entry }: { entry: NoticeEntry }) => {
   const Icon = entry.tone === 'success' ? CircleCheck : entry.tone === 'progress' ? LoaderCircle : RotateCcw;
   return (
-    <li className={cn('flex animate-fade-up items-start gap-3 rounded-xl border px-3.5 py-3 text-sm leading-relaxed',
+    <li data-settle className={cn('flex animate-fade-up items-start gap-3 rounded-xl border px-3.5 py-3 text-sm leading-relaxed',
       entry.tone === 'success' ? 'border-success/25 bg-success-soft' : 'border-line bg-surface')}>
       <Icon className={cn('mt-0.5 size-4 shrink-0', entry.tone === 'success' ? 'text-success' : 'text-ink-muted', entry.tone === 'progress' && 'animate-spin')} />
       <div className="min-w-0 flex-1">

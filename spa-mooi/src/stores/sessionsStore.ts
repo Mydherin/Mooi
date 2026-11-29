@@ -134,7 +134,7 @@ export const useSessionsStore = create<SessionsState>((set, get) => ({
   // The view state (open pane, log drawer) survives a cleared conversation.
   resetTranscript: (sessionId) => set((state) => ({ byId: { ...state.byId, [sessionId]: {
     ...emptyTranscriptState(), deploymentLogOpen: state.byId[sessionId]?.deploymentLogOpen ?? false,
-    pane: state.byId[sessionId]?.pane ?? 'conversation',
+    pane: state.byId[sessionId]?.pane ?? 'conversation', synced: state.byId[sessionId]?.synced ?? false,
   } } })),
 
   clear: () => set({ sessions: [], byId: {} }),

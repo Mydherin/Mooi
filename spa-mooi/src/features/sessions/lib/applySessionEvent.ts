@@ -42,7 +42,7 @@ export const applySessionEvent = (state: SessionTranscriptState, event: SessionE
   if (type === 'session.sync') {
     if (seq < state.lastSeq) return state;
     const status = (data.session as { status?: string } | undefined)?.status;
-    return { ...state, lastSeq: seq, pending: data.pending as SessionTranscriptState['pending'],
+    return { ...state, lastSeq: seq, synced: true, pending: data.pending as SessionTranscriptState['pending'],
       entries: status && status !== 'working' && status !== 'waiting' ? closeOpenEntry(state.entries) : state.entries };
   }
   if (seq <= state.lastSeq) return state;

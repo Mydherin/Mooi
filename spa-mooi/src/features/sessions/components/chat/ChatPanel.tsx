@@ -18,6 +18,8 @@ interface ChatPanelProps {
   entries: TranscriptEntry[];
   pending: SessionPendingRequest[];
   streamState: SessionStreamState;
+  /** The stream replayed the whole history (see `SessionTranscriptState.synced`). */
+  synced: boolean;
   busy: boolean;
   modelOptions: SessionProvider['models'];
   modelLoading: boolean;
@@ -46,6 +48,7 @@ export const ChatPanel = ({
   entries,
   pending,
   streamState,
+  synced,
   busy,
   modelOptions,
   modelLoading,
@@ -97,7 +100,8 @@ export const ChatPanel = ({
       providerLabel={session.providerLabel}
       capabilities={session.capabilities}
       working={working || sending}
-      loading={streamState === 'reconnecting' && entries.length === 0}
+      // A session that vanished has no replay to wait for.
+      loaded={synced || session.status === 'closed'}
       busy={busy}
       editableToolInput={session.capabilities.editableToolInput}
       onAllowPermission={onAllowPermission}

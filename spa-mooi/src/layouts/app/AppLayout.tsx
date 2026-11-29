@@ -72,7 +72,8 @@ export const AppLayout = () => {
                 phoneChrome && 'pt-(--bar-height)')}>
               <Outlet />
             </main>
-            {phoneChrome ? <AppPageBar slotRef={setBar} /> : null}
+            {/* Kept mounted across immersive screens, so a screen coming back finds its bar on its first render. */}
+            {desktop ? null : <AppPageBar slotRef={setBar} hidden={immersive} />}
           </div>
           {phoneChrome ? <AppTabBar /> : null}
         </div>

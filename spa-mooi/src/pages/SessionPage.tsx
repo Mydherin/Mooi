@@ -122,6 +122,7 @@ export const SessionPage = () => {
               entries={entries}
               pending={pending}
               streamState={streamState}
+              synced={transcript?.synced ?? false}
               busy={busy}
               modelOptions={modelOptions}
               modelLoading={modelLoading}

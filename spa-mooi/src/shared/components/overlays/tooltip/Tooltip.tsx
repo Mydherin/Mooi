@@ -20,10 +20,14 @@ interface TooltipProps {
 }
 
 const TOUCH_MS = 2500;
+const CONTROL = 'a[href], button, [role="button"], [role="link"]';
 
 /**
- * A read-only hint: shown on hover (after a short delay) and keyboard focus on desktop, and on a
- * long press on touch screens, where it leaves on its own. It is portaled with fixed coordinates
+ * A read-only hint: shown on hover (once the pointer rests on it for a short delay) and keyboard
+ * focus on desktop, and on a long press on touch screens, where it leaves on its own. Hover follows
+ * the user's own pointer: content that moves under a still cursor (a screen coming back, its scroll
+ * restored, its blocks settling) never opens it. Inside a tappable control (a list row's link) touch
+ * belongs to that control, so a press there always opens the row and never the hint. It is portaled with fixed coordinates
  * (no scroller clips it) and never interactive. Never make it the only way to reach information:
  * what matters on phones must also be visible or one tap away (see `TruncatedText`, `Popover`).
  */
@@ -48,6 +52,9 @@ export const Tooltip = ({ content, children, className, focusable = false, place
     timer.current = window.setTimeout(() => setOpen(false), TOUCH_MS);
   });
 
+  // Its anchor sits inside a link or button: a touch press is that control's tap, never a long press here.
+  const insideControl = () => Boolean(anchor.current?.parentElement?.closest(CONTROL));
+
   useAnchoredPosition(open, anchor, bubble, { placement: `${placement}-${align}`, gap: 6 });
 
   useEffect(() => {
@@ -68,10 +75,13 @@ export const Tooltip = ({ content, children, className, focusable = false, place
       ref={anchor}
       tabIndex={focusable ? 0 : undefined}
       aria-describedby={open ? id : undefined}
-      onPointerEnter={(event) => { if (event.pointerType === 'mouse') showAfter(delay); }}
       onPointerLeave={(event) => { if (event.pointerType === 'mouse') hide(); longPress.onPointerLeave(); }}
-      onPointerDown={longPress.onPointerDown}
-      onPointerMove={longPress.onPointerMove}
+      onPointerDown={(event) => { if (event.pointerType === 'mouse' || !insideControl()) longPress.onPointerDown(event); }}
+      onPointerMove={(event) => {
+        if (event.pointerType !== 'mouse') longPress.onPointerMove(event);
+        // Layout-driven pointer events carry no movement: only a real move (re)starts the rest delay.
+        else if (!open && (event.movementX !== 0 || event.movementY !== 0)) showAfter(delay);
+      }}
       onPointerUp={longPress.onPointerUp}
       onPointerCancel={longPress.onPointerCancel}
       onClickCapture={longPress.onClickCapture}

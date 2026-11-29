@@ -37,6 +37,7 @@ export const PlatformChatPanel = ({ sessionId, completion, loadingLabel }: Platf
           entries={transcript?.entries ?? []}
           pending={transcript?.pending ?? []}
           streamState={transcript?.streamState ?? 'closed'}
+          synced={transcript?.synced ?? false}
           busy={chat.busy}
           modelOptions={chat.modelOptions}
           modelLoading={chat.modelLoading}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { BackButton } from '@/shared/components/navigation/BackButton';
 import { usePageChrome } from '@/shared/components/layout/PageChrome';
@@ -38,7 +38,7 @@ const BAR = 56;
  */
 export const PageHeader = ({ title, subtitle, eyebrow, back, status, leading, actions, children, largeTitle = true }: PageHeaderProps) => {
   const { scroller, bar, setTitle, setCompact } = usePageChrome();
-  const large = useRef<HTMLDivElement>(null);
+  const [large, setLarge] = useState<HTMLDivElement | null>(null);
   const collapsed = useCollapsedOnScroll(large, scroller, BAR);
   const compact = !largeTitle || collapsed;
 
@@ -92,7 +92,7 @@ export const PageHeader = ({ title, subtitle, eyebrow, back, status, leading, ac
         bar,
       )}
       {largeTitle ? (
-        <div ref={large} data-settle className="min-w-0 px-gutter pt-1 pb-2">
+        <div ref={setLarge} data-settle className="min-w-0 px-gutter pt-1 pb-2">
           <div className="flex min-w-0 items-center gap-3">
             {leading}
             <h1 className="min-w-0 text-large-title break-words text-ink">{title}</h1>

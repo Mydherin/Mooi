@@ -478,9 +478,12 @@ Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a s
   a few pixels of travel on `--ease-settle`, about half a second in all, only what is in view, Web Animations on the
   compositor. Blocks opt in with `data-settle` (shared components already mark headers, section titles, cards, list
   rows, stats, empty, error and alert states); a `data-settle-scope` with no marked block inside settles as one;
-  nested blocks ride with their outermost one, so content never also carries its own enter animation; the phone
+  nested blocks ride with their outermost one, and a block that animates its own live arrivals (chat messages)
+  drops that enter animation while it settles, so nothing animates twice; an inner scroller marked
+  `data-settle-viewport` bounds what is in view (the chat, pinned to its end, settles its last messages); the phone
   bar's visible contents only fade. Data that lands after the screen settles in the same way where it replaces its
-  wait (`Pending`), joining the screen's cascade or running its own. In-page tab swaps (`?tab=`) are instant, like a native tab bar. **Indicators**
+  wait (`Pending`), joining the screen's cascade or running its own: a session chat waits for its stream's whole
+  replay (`session.sync`) and arrives at once. In-page tab swaps (`?tab=`) are instant, like a native tab bar. **Indicators**
   (segmented thumbs, tab underlines, the active sidebar row) slide between options with `useSlidingIndicator`
   (FLIP on the indicator spring). Overlays animate by `data-state`; sheets follow the finger per frame, fade their
   scrim with the drag and finish a dismissal at the flick's speed.
@@ -492,6 +495,8 @@ Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a s
   snapshot of the screen left (shown by back gestures) never holds them.
   `Menu`, `Select` and `Popover` float next to their trigger only with a fine pointer and become sheets on
   phones and touch screens (`useSheetPickers`), so any field inside them rides the keyboard with the sheet.
+  A `Tooltip` opens on hover only after a real pointer move (never for content moving under a still cursor),
+  and inside a link or button it leaves touch to that control (no long press there).
 - **Screens**: `Page` + `PageHeader` (large title on phones, sticky children row) + `PageSection`; header actions
   in `ResponsiveActions` (one or two primary inline on phones, the rest and destructive ones last in the menu);
   `Tabs` for 4+ views, `SegmentedControl` for 2–3, kept in the URL with `useTabParam`.

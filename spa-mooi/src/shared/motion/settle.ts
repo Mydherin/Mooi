@@ -11,17 +11,23 @@ import { REDUCED_MOTION_QUERY } from '@/shared/hooks/mediaQueries';
  * their outermost one, and everything runs on the compositor (transform and opacity, Web Animations
  * with `backwards` fill), so nothing is left on the elements once it ends. Data that arrives later
  * settles in the same way where it replaces its placeholder (`settleContent`, run by `Pending`).
+ *
+ * "In view" is clipped to the block's `data-settle-viewport` (an inner scroller such as the chat), so
+ * a long conversation pinned to its end settles its last messages, not the hidden ones above. A block
+ * that also animates its own live arrivals (a CSS enter animation) drops it while it settles.
  */
 
 const STAGGER = 22;
 const MAX_STEPS = 9;
 const MOVE_DURATION = 360;
 const FADE_DURATION = 200;
+/** At most this many blocks animate per cascade; the rest simply show. */
 const MAX_BLOCKS = 40;
 /** Blocks that mount right after arrival (a list filled from a store) join the cascade. */
 const LATE_WINDOW = 320;
 
 const SELECTOR = '[data-settle], [data-settle-scope]';
+const VIEWPORT = '[data-settle-viewport]';
 
 const EASE_FALLBACK = 'cubic-bezier(0.16, 1, 0.3, 1)';
 let springEase: string | null = null;
@@ -48,21 +54,50 @@ const track = (animation: Animation): void => {
   animation.addEventListener('finish', () => running.delete(animation), { once: true });
 };
 
-/** Marked blocks, plus scopes that hold none, outermost first; nested blocks ride with their ancestor. */
-const blocksIn = (root: ParentNode): HTMLElement[] => {
-  const blocks: HTMLElement[] = [];
-  for (const element of root.querySelectorAll<HTMLElement>(SELECTOR)) {
-    if (blocks.length >= MAX_BLOCKS) break;
-    if (element.hasAttribute('data-settle-scope') && element.querySelector('[data-settle]')) continue;
-    if (blocks.some((block) => block.contains(element))) continue;
-    blocks.push(element);
+/** True when a marked ancestor of `element` (inside `within`, when given) is in `blocks`. */
+const ridesWith = (element: HTMLElement, blocks: { has: (block: HTMLElement) => boolean }, within?: HTMLElement): boolean => {
+  for (let parent = element.parentElement?.closest<HTMLElement>(SELECTOR); parent; parent = parent.parentElement?.closest<HTMLElement>(SELECTOR)) {
+    if (within && !within.contains(parent)) return false;
+    if (blocks.has(parent)) return true;
   }
-  return blocks;
+  return false;
 };
 
-const inView = (element: HTMLElement, bottom: number): boolean => {
+/** Marked blocks, plus scopes that hold none, outermost first; nested blocks ride with their ancestor. */
+const blocksIn = (root: ParentNode): HTMLElement[] => {
+  const blocks = new Set<HTMLElement>();
+  for (const element of root.querySelectorAll<HTMLElement>(SELECTOR)) {
+    if (element.hasAttribute('data-settle-scope') && element.querySelector('[data-settle]')) continue;
+    if (!ridesWith(element, blocks)) blocks.add(element);
+  }
+  return [...blocks];
+};
+
+interface Bounds { top: number; bottom: number }
+
+/** The visible band of the window, narrowed to the block's inner viewport; measured once per pass. */
+const boundsOf = (element: HTMLElement, cache: Map<Element | null, Bounds>): Bounds => {
+  const viewport = element.closest(VIEWPORT);
+  let bounds = cache.get(viewport);
+  if (!bounds) {
+    const rect = viewport?.getBoundingClientRect();
+    bounds = { top: Math.max(0, rect?.top ?? 0), bottom: Math.min(window.innerHeight, rect?.bottom ?? Infinity) };
+    cache.set(viewport, bounds);
+  }
+  return bounds;
+};
+
+const inView = (element: HTMLElement, cache: Map<Element | null, Bounds>): boolean => {
   const rect = element.getBoundingClientRect();
-  return rect.height > 0 && rect.top < bottom && rect.bottom > 0;
+  const { top, bottom } = boundsOf(element, cache);
+  return rect.height > 0 && rect.top < bottom && rect.bottom > top;
+};
+
+/** The block's own finite CSS animation (its live-arrival enter) would play twice: settling replaces it. */
+const dropOwnEnter = (element: HTMLElement): void => {
+  for (const animation of element.getAnimations()) {
+    if ('animationName' in animation && animation.effect?.getTiming().iterations !== Infinity) animation.cancel();
+  }
 };
 
 const fade = (element: Element, delay = 0): void => {
@@ -70,18 +105,10 @@ const fade = (element: Element, delay = 0): void => {
 };
 
 const settle = (element: HTMLElement, step: number): void => {
+  dropOwnEnter(element);
   const delay = Math.min(step, MAX_STEPS) * STAGGER;
   fade(element, delay);
   track(element.animate(MOVE, { duration: MOVE_DURATION, delay, easing: spring(), fill: 'backwards' }));
-};
-
-/** A block that mounted inside one already settling rides with it instead of animating twice. */
-const insideSeen = (element: HTMLElement, seen: WeakSet<HTMLElement>, within?: HTMLElement): boolean => {
-  for (let parent = element.parentElement?.closest<HTMLElement>(SELECTOR); parent; parent = parent.parentElement?.closest<HTMLElement>(SELECTOR)) {
-    if (within && !within.contains(parent)) return false;
-    if (seen.has(parent)) return true;
-  }
-  return false;
 };
 
 const reducedMotion = (): boolean => window.matchMedia(REDUCED_MOTION_QUERY).matches;
@@ -100,12 +127,11 @@ let stopLate: (() => void) | null = null;
 
 /** Settles each block not seen yet; `within` limits the ride-along check to a subtree that just mounted. */
 const arrive = (blocks: HTMLElement[], within?: HTMLElement): void => {
-  const bottom = window.innerHeight;
+  const bounds = new Map<Element | null, Bounds>();
   for (const block of blocks) {
-    if (cascade.seen.has(block)) continue;
-    if (insideSeen(block, cascade.seen, within)) continue;
+    if (cascade.seen.has(block) || ridesWith(block, cascade.seen, within)) continue;
     cascade.seen.add(block);
-    if (!inView(block, bottom)) continue;
+    if (cascade.step >= MAX_BLOCKS || !inView(block, bounds)) continue;
     settle(block, cascade.step);
     cascade.step += 1;
   }
