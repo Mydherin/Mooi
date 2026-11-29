@@ -179,38 +179,48 @@ const nextPaint = (): Promise<void> =>
   document.visibilityState === 'hidden' ? Promise.resolve()
     : new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
-/**
- * Browsers keep the last painted frame of the entry being left as its snapshot, which back gestures
- * (Android predictive back, the iOS edge swipe) show until the screen renders again. Overlays the
- * navigation closes must not be in it, or Back seems to reopen them: they vanish and a frame paints
- * before the push. Each layer unmounts once its owner closes it.
- */
-const hideForNavigation = (entries: OverlayEntry[]): Promise<void> => {
-  entries.forEach((entry) => entry.layer()?.setAttribute(LEAVING_ATTRIBUTE, ''));
-  return nextPaint();
-};
+export interface OverlayRelease {
+  /** Whether the navigation must replace the current entry instead of pushing a new one. */
+  replace: boolean;
+  /** Closes the overlays still open once the navigation is done. */
+  finish: () => void;
+}
 
 /**
- * Called before every router navigation (see `app/navigation/installNavigationGuards`): pops the
- * history entries of open overlays, waits for those pops, and only then lets the navigation push or
- * replace its own entry. Without it, a link inside a sheet would leave the sheet's entry behind the
- * new page, and a pop still in flight would undo the navigation. A navigation that pushes an entry
- * also hides the open overlays first (see `hideForNavigation`). Overlays still mounted afterwards are
- * asked to close.
+ * Called before every router navigation (see `app/navigation/installNavigationGuards`), so open
+ * overlays never leave their history entries behind the new screen.
+ *
+ * A navigation that pushes an entry takes over the first overlay's entry instead (it replaces it):
+ * the history ends as `screen left → new screen`, exactly as a push from the bare screen, without
+ * ever traversing back to the screen left. That traversal is what made browsers snapshot the screen
+ * with the overlay on it (iOS records the snapshot of every entry a traversal leaves), so back
+ * gestures (the iOS edge swipe, Android predictive back) showed the overlay that started the
+ * navigation instead of the screen behind it. Overlay entries above the first one are popped
+ * first (left as forward entries that `skipStaleEntry` passes over); a replacing navigation pops
+ * them all. Pops are awaited, since one still in flight would undo the navigation.
+ *
+ * A navigation to another entry hides the open overlays at once, so none flashes over the new
+ * screen; each unmounts when its owner closes it in `finish`.
  */
-export const releaseOverlaysForNavigation = async ({ pushesEntry }: { pushesEntry: boolean }): Promise<() => void> => {
+export const releaseOverlaysForNavigation = async ({ replace }: { replace: boolean }): Promise<OverlayRelease> => {
   const pushed = stack.filter((entry) => entry.historyPushed);
   pushed.forEach((entry) => { entry.historyPushed = false; });
   pendingPushes.length = 0;
-  if (pushed.length > 0 && markerOf(window.history.state) !== undefined) popSilently(pushed.length);
-  const hidden = pushesEntry && stack.length > 0 ? hideForNavigation([...stack]) : undefined;
-  if (expectedPops > 0) await new Promise<void>((resolve) => settledWaiters.push(resolve));
-  await hidden;
+  const onOverlayEntry = pushed.length > 0 && markerOf(window.history.state) !== undefined;
+  const takesOverEntry = onOverlayEntry && !replace;
+  const pops = onOverlayEntry ? pushed.length - (takesOverEntry ? 1 : 0) : 0;
+  if (pops > 0) popSilently(pops);
   const open = [...stack];
-  return () => {
-    open.reverse().forEach((entry) => { if (stack.includes(entry)) entry.dismiss(); });
-    if (!hidden) return;
-    // One its owner kept open after all must not stay invisible (and modal) on the new screen.
-    void nextPaint().then(() => stack.forEach((entry) => entry.layer()?.removeAttribute(LEAVING_ATTRIBUTE)));
+  const hidden = !replace && open.length > 0;
+  if (hidden) open.forEach((entry) => entry.layer()?.setAttribute(LEAVING_ATTRIBUTE, ''));
+  if (expectedPops > 0) await new Promise<void>((resolve) => settledWaiters.push(resolve));
+  return {
+    replace: replace || takesOverEntry,
+    finish: () => {
+      open.reverse().forEach((entry) => { if (stack.includes(entry)) entry.dismiss(); });
+      if (!hidden) return;
+      // One its owner kept open after all must not stay invisible (and modal) on the new screen.
+      void nextPaint().then(() => stack.forEach((entry) => entry.layer()?.removeAttribute(LEAVING_ATTRIBUTE)));
+    },
   };
 };
