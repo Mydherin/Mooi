@@ -1,7 +1,7 @@
 # TODOs
 
-- [ ] Splash screen, vite pwa y local first con tanstsck query
 - [ ] Doble aparición del elemento cuando se abre el keyboard como en la sesión
+- [ ] Splash screen, vite pwa y local first con tanstsck query
 - [ ] Full power agent
 - [ ] Subagentes
 - [ ] When you ask the chat for something and chat makes a deterministic deployment in dev session, the deployment set up message appears, and it should not appers cause that message is always when you are setting up the deployment with the agent from fisrt time (triggered from chat or from button)
