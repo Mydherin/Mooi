@@ -1,5 +1,6 @@
 # TODOs
 
+- [ ] Ajuste de context menú, tras ocultar el keyboard, caso de las fotos
 - [ ] Splash screen, vite pwa y local first con tanstsck query
 - [ ] Full power agent
 - [ ] Subagentes
@@ -21,7 +22,6 @@
 - [ ] Mejorar stt con Go (AllForOne)
 - [ ] Say how diff commits from main to previous release
 - [ ] Apply dnd in todos list with better pattern, about grabbing 1.5 secs in any place to enable in the row
-- [ ] Ajuste de context menú, tras ocultar el keyboard, caso de las fotos
 - [x] Reajustar la vista móvil en mooi
 - [x] Transiciones poco fluidas, poco fotogramas
 - [x] Doble aparición del elemento cuando se abre el keyboard como en la sesión
