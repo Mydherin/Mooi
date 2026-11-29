@@ -13,6 +13,7 @@ import { Button } from '@/shared/components/actions/Button';
 import type { ActionItem } from '@/shared/components/actions/ActionItem';
 import { ResponsiveActions } from '@/shared/components/actions/ResponsiveActions';
 import { ErrorState } from '@/shared/components/feedback/ErrorState';
+import { Pending } from '@/shared/components/feedback/Pending';
 import { Skeleton } from '@/shared/components/feedback/Skeleton';
 import { SearchInput } from '@/shared/components/forms/SearchInput';
 import { Page } from '@/shared/components/layout/Page';
@@ -28,7 +29,7 @@ const FILTER_PARAM = 'filter';
 const FILTER_IDS = SESSION_FILTERS.map(({ id }) => id);
 
 const SessionsSkeleton = () => (
-  <div aria-busy className="flex flex-col gap-6">
+  <div className="flex flex-col gap-6">
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {[0, 1, 2, 3].map((index) => <Skeleton key={index} className="h-22 rounded-card" />)}
     </div>
@@ -85,9 +86,8 @@ export const SessionsPage = () => {
       <PageSection className="flex flex-col gap-6">
         {error ? <ErrorState description={error} onRetry={reload} retrying={loading} /> : null}
 
-        {firstLoad ? <SessionsSkeleton /> : null}
-
-        {!firstLoad && sessions.length === 0 && !error ? (
+        <Pending pending={firstLoad && !error} placeholder={<SessionsSkeleton />}>{() => <>
+        {sessions.length === 0 && !error ? (
           <EmptyState icon={MessagesSquare} title="No live sessions"
             description="Start a session to have an agent work on one of your projects. It shows up here while it runs." />
         ) : null}
@@ -117,7 +117,7 @@ export const SessionsPage = () => {
             )}
           </>
         ) : null}
-
+        </>}</Pending>
       </PageSection>
 
       <StartSessionDialog open={newSessionOpen} initialProjectId={sessions[0]?.projectId ?? projects[0]?.id ?? null}

@@ -15,7 +15,8 @@ import { ListGroup } from '@/shared/components/data-display/ListGroup';
 import { Alert } from '@/shared/components/feedback/Alert';
 import { EmptyState } from '@/shared/components/feedback/EmptyState';
 import { ErrorState } from '@/shared/components/feedback/ErrorState';
-import { Skeleton } from '@/shared/components/feedback/Skeleton';
+import { ListSkeleton } from '@/shared/components/feedback/ListSkeleton';
+import { Pending } from '@/shared/components/feedback/Pending';
 import { SearchInput } from '@/shared/components/forms/SearchInput';
 import { Page } from '@/shared/components/layout/Page';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
@@ -69,16 +70,14 @@ export const ProjectsPage = () => {
       <PageSection className="flex flex-col gap-4">
         {actionError ? <Alert tone="danger">{actionError}</Alert> : null}
         {status === 'error' ? <ErrorState description={error ?? 'The projects could not be loaded.'} onRetry={reload} />
-          : loading ? <div aria-busy className="flex flex-col gap-px overflow-hidden rounded-card">
-            {[0, 1, 2].map((item) => <Skeleton key={item} className="h-20 rounded-none" />)}</div>
-            : empty ? <EmptyState icon={FolderGit2} title="No projects yet" description="Create a GitHub repository or add one you already have to start working on it here.">
+          : <Pending pending={loading} placeholder={<ListSkeleton rowClassName="min-h-20" />}>{() => empty ? <EmptyState icon={FolderGit2} title="No projects yet" description="Create a GitHub repository or add one you already have to start working on it here.">
               <Button variant="brand" icon={FolderPlus} onClick={() => setOverlay({ kind: 'create' })}>New project</Button>
               <Button variant="secondary" icon={FolderInput} onClick={() => setOverlay({ kind: 'add' })}>Add repository</Button>
             </EmptyState>
               : visibleProjects.length === 0 ? <EmptyState icon={SearchX} title="No projects match" description={`No project matches “${query}”.`}>
                 <Button variant="ghost" onClick={() => setQuery('')}>Clear search</Button>
               </EmptyState>
-                : <ListGroup>{visibleProjects.map((project) => <ProjectRow key={project.id} project={project} onEdit={edit} onEnvironment={environment} />)}</ListGroup>}
+                : <ListGroup>{visibleProjects.map((project) => <ProjectRow key={project.id} project={project} onEdit={edit} onEnvironment={environment} />)}</ListGroup>}</Pending>}
       </PageSection>
 
       <AddProjectDialog open={overlay?.kind === 'add'} onClose={close} />

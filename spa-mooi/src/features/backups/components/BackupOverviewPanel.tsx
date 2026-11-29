@@ -5,9 +5,10 @@ import type { Backup } from '@/features/backups/types/Backup';
 import type { BackupOverview } from '@/features/backups/types/BackupOverview';
 import type { BackupStage } from '@/features/backups/types/BackupStage';
 import { PlatformEnvironmentCard } from '@/features/platform/components/PlatformEnvironmentCard';
+import { OperationOverviewSkeleton } from '@/features/production/components/operation/OperationOverviewSkeleton';
 import { Alert } from '@/shared/components/feedback/Alert';
 import { ErrorState } from '@/shared/components/feedback/ErrorState';
-import { Skeleton } from '@/shared/components/feedback/Skeleton';
+import { Pending } from '@/shared/components/feedback/Pending';
 
 interface BackupOverviewPanelProps {
   projectId: string;
@@ -17,7 +18,7 @@ interface BackupOverviewPanelProps {
   stage: BackupStage;
   hasChat: boolean;
   missingVariables: number;
-  list: { backups: Backup[]; loading: boolean; error: string | null; hasMore: boolean; loadMore: () => void };
+  list: { backups: Backup[]; loading: boolean; loaded: boolean; error: string | null; hasMore: boolean; loadMore: () => void };
   busy: boolean;
   onSetup: () => void;
   onBackup: () => void;
@@ -40,10 +41,9 @@ export const BackupOverviewPanel = ({ projectId, overview, error, onRetry, stage
   return (
     <div className="h-full overflow-y-auto overscroll-contain">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-gutter py-5 pb-[calc(1.25rem+var(--safe-bottom))] lg:py-8">
-        {!overview ? error ? <ErrorState description={error} onRetry={onRetry} /> : <div aria-busy className="flex flex-col gap-4">
-          <Skeleton className="h-56 rounded-panel" />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-22 rounded-card" />)}</div>
-        </div> : <>
+        {/* What shows depends on the backups too: wait for both so the overview arrives whole. */}
+        <Pending pending={(!overview && !error) || !list.loaded} placeholder={<OperationOverviewSkeleton />}>{() => !overview
+          ? <ErrorState description={error ?? 'The backups could not be loaded.'} onRetry={onRetry} /> : <>
           {error ? <Alert tone="danger">{error}</Alert> : null}
           <BackupHero projectId={projectId} stage={stage} hasChat={hasChat} missingVariables={missingVariables}
             deployedRelease={overview.deployedRelease} busy={busy} onSetup={onSetup} onBackup={onBackup} onOpenChat={onOpenChat}
@@ -59,7 +59,7 @@ export const BackupOverviewPanel = ({ projectId, overview, error, onRetry, stage
                 emptyDescription="No variables yet. The agent asks for them while it prepares the scripts; production values are reused." />
             </div>
           </> : null}
-        </>}
+        </>}</Pending>
       </div>
     </div>
   );

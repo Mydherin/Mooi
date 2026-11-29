@@ -9,7 +9,8 @@ import { REDUCED_MOTION_QUERY } from '@/shared/hooks/mediaQueries';
  * cards, list rows, stats, empty and error states); the phone bar's contents only fade. A `data-settle-scope` (a page section) with no marked block inside settles as one, so
  * feature content arrives with its section. Only what is in view animates, nested blocks ride with
  * their outermost one, and everything runs on the compositor (transform and opacity, Web Animations
- * with `backwards` fill), so nothing is left on the elements once it ends.
+ * with `backwards` fill), so nothing is left on the elements once it ends. Data that arrives later
+ * settles in the same way where it replaces its placeholder (`settleContent`, run by `Pending`).
  */
 
 const STAGGER = 22;
@@ -75,16 +76,40 @@ const settle = (element: HTMLElement, step: number): void => {
 };
 
 /** A block that mounted inside one already settling rides with it instead of animating twice. */
-const insideSeen = (element: HTMLElement, seen: WeakSet<HTMLElement>): boolean => {
+const insideSeen = (element: HTMLElement, seen: WeakSet<HTMLElement>, within?: HTMLElement): boolean => {
   for (let parent = element.parentElement?.closest<HTMLElement>(SELECTOR); parent; parent = parent.parentElement?.closest<HTMLElement>(SELECTOR)) {
+    if (within && !within.contains(parent)) return false;
     if (seen.has(parent)) return true;
   }
   return false;
 };
 
 const reducedMotion = (): boolean => window.matchMedia(REDUCED_MOTION_QUERY).matches;
+const canAnimate = (): boolean => !reducedMotion() && typeof HTMLElement.prototype.animate === 'function';
 
+/** The cascade in flight: what already settled (or rode along) and the next stagger step. */
+interface Cascade {
+  seen: WeakSet<HTMLElement>;
+  step: number;
+  /** True while blocks that mount after arrival still join this cascade. */
+  open: boolean;
+}
+
+let cascade: Cascade = { seen: new WeakSet(), step: 0, open: false };
 let stopLate: (() => void) | null = null;
+
+/** Settles each block not seen yet; `within` limits the ride-along check to a subtree that just mounted. */
+const arrive = (blocks: HTMLElement[], within?: HTMLElement): void => {
+  const bottom = window.innerHeight;
+  for (const block of blocks) {
+    if (cascade.seen.has(block)) continue;
+    if (insideSeen(block, cascade.seen, within)) continue;
+    cascade.seen.add(block);
+    if (!inView(block, bottom)) continue;
+    settle(block, cascade.step);
+    cascade.step += 1;
+  }
+};
 
 interface ScreenRegions {
   /** The page scroller the screen renders into. */
@@ -100,25 +125,15 @@ interface ScreenRegions {
 export const settleScreen = ({ page, bar }: ScreenRegions): void => {
   cancelRunning();
   stopLate?.();
-  if (!page || reducedMotion() || typeof HTMLElement.prototype.animate !== 'function') return;
+  cascade = { seen: new WeakSet(), step: 0, open: false };
+  if (!page || !canAnimate()) return;
 
   // A hidden child (the compact title before the large one scrolls away) stays hidden: a running
   // fade would override its opacity and flash it.
   if (bar) for (const child of bar.children) if (getComputedStyle(child).opacity !== '0') fade(child);
 
-  const bottom = window.innerHeight;
-  const seen = new WeakSet<HTMLElement>();
-  let step = 0;
-  const arrive = (blocks: HTMLElement[]) => {
-    for (const block of blocks) {
-      if (seen.has(block) || insideSeen(block, seen)) continue;
-      seen.add(block);
-      if (!inView(block, bottom)) continue;
-      settle(block, step);
-      step += 1;
-    }
-  };
   arrive(blocksIn(page));
+  cascade.open = true;
 
   // Mutation records are delivered before the next paint, so a late block never shows unsettled.
   const observer = new MutationObserver(() => arrive(blocksIn(page)));
@@ -127,6 +142,27 @@ export const settleScreen = ({ page, bar }: ScreenRegions): void => {
   stopLate = () => {
     observer.disconnect();
     window.clearTimeout(timer);
+    cascade.open = false;
     stopLate = null;
   };
+};
+
+/**
+ * Settles content that just replaced a placeholder (data that arrived after the screen): it joins the
+ * screen's cascade while that one is still open, and runs its own short cascade afterwards. Its blocks
+ * animate even inside a section that already settled, and only once. Call it before paint (a layout
+ * effect). Each top-level piece settles by its marked blocks, or as one when it holds none, so
+ * unmarked parts never pop in beside settling ones; a `display: contents` root contributes its children.
+ */
+export const settleContent = (root: HTMLElement): void => {
+  if (!canAnimate()) return;
+  if (!cascade.open) cascade = { seen: cascade.seen, step: 0, open: false };
+  const pieces = getComputedStyle(root).display === 'contents'
+    ? [...root.children].filter((child): child is HTMLElement => child instanceof HTMLElement) : [root];
+  const blocks = pieces.flatMap((piece) => {
+    if (piece.matches(SELECTOR) && !(piece.hasAttribute('data-settle-scope') && piece.querySelector('[data-settle]'))) return [piece];
+    const inner = blocksIn(piece);
+    return inner.length > 0 ? inner : [piece];
+  });
+  arrive(blocks, root);
 };

@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Compass } from 'lucide-react';
 import type { Project } from '@/features/projects/types/Project';
+import { OperationOverviewSkeleton } from '@/features/production/components/operation/OperationOverviewSkeleton';
+import { Pending } from '@/shared/components/feedback/Pending';
 import { Skeleton } from '@/shared/components/feedback/Skeleton';
 import { EmptyState } from '@/shared/components/feedback/EmptyState';
 import { BackButton } from '@/shared/components/navigation/BackButton';
@@ -23,22 +25,24 @@ export const OperationProjectGate = ({ projectId, back, children }: OperationPro
   const project = useProjectsStore((state) => state.projects.find((item) => item.id === projectId));
   const loading = useProjectsStore((state) => state.status === 'idle' || state.status === 'loading');
 
-  if (project) return children(project);
-
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-gutter">
-        <BackButton back={back} compact={loading} />
-        {loading ? <Skeleton className="h-5 w-40" /> : null}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-gutter">
-        {loading ? <div aria-busy className="mx-auto flex max-w-6xl flex-col gap-4">
-          <Skeleton className="h-44 rounded-panel" />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-22 rounded-card" />)}</div>
-        </div> : <EmptyState icon={Compass} title="Project not found" description="This project is not part of your workspace, or it was removed.">
+    <Pending pending={!project && loading} placeholder={<GateFrame back={back} loading><div className="mx-auto max-w-6xl"><OperationOverviewSkeleton /></div></GateFrame>}>
+      {() => project ? children(project) : <GateFrame back={back}>
+        <EmptyState icon={Compass} title="Project not found" description="This project is not part of your workspace, or it was removed.">
           <Link {...back.link} className={buttonStyles('secondary', 'md')}>Back to {back.label}</Link>
-        </EmptyState>}
-      </div>
-    </div>
+        </EmptyState>
+      </GateFrame>}
+    </Pending>
   );
 };
+
+/** The screen's frame before the project is known: a way back over the body. */
+const GateFrame = ({ back, loading = false, children }: { back: BackLink; loading?: boolean; children: ReactNode }) => (
+  <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-gutter">
+      <BackButton back={back} compact={loading} />
+      {loading ? <Skeleton className="h-5 w-40" /> : null}
+    </div>
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-gutter">{children}</div>
+  </div>
+);

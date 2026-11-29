@@ -9,8 +9,9 @@ import type { ProductionOverview } from '@/features/production/types/ProductionO
 import type { ProductionStage } from '@/features/production/types/ProductionStage';
 import { Alert } from '@/shared/components/feedback/Alert';
 import { ErrorState } from '@/shared/components/feedback/ErrorState';
-import { Skeleton } from '@/shared/components/feedback/Skeleton';
+import { Pending } from '@/shared/components/feedback/Pending';
 import { OperationOutput } from '@/features/production/components/operation/OperationOutput';
+import { OperationOverviewSkeleton } from '@/features/production/components/operation/OperationOverviewSkeleton';
 
 interface ProductionOverviewPanelProps {
   overview: ProductionOverview | null;
@@ -22,7 +23,7 @@ interface ProductionOverviewPanelProps {
   releaseTag: string | null;
   latest: ProductionDeployment | undefined;
   health: { state: ProductionHealthState; health: ProductionHealth | null; error: string | null };
-  history: { deployments: ProductionDeployment[]; loading: boolean; error: string | null };
+  history: { deployments: ProductionDeployment[]; loading: boolean; loaded: boolean; error: string | null };
   deploying: boolean;
   onSetup: () => void;
   onDeploy: () => void;
@@ -42,10 +43,9 @@ export const ProductionOverviewPanel = ({ overview, error, onRetry, stage, hasCh
   return (
     <div className="h-full overflow-y-auto overscroll-contain">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-gutter py-5 pb-[calc(1.25rem+var(--safe-bottom))] lg:py-8">
-        {!overview ? error ? <ErrorState description={error} onRetry={onRetry} /> : <div aria-busy className="flex flex-col gap-4">
-          <Skeleton className="h-56 rounded-panel" />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-22 rounded-card" />)}</div>
-        </div> : <>
+        {/* What shows depends on the history too: wait for both so the overview arrives whole. */}
+        <Pending pending={(!overview && !error) || !history.loaded} placeholder={<OperationOverviewSkeleton />}>{() => !overview
+          ? <ErrorState description={error ?? 'The deployment could not be loaded.'} onRetry={onRetry} /> : <>
           {error ? <Alert tone="danger">{error}</Alert> : null}
           <ProductionHero stage={stage} hasChat={hasChat} missingVariables={missingVariables} releaseTag={releaseTag}
             onSetup={onSetup} onDeploy={onDeploy} onOpenChat={onOpenChat} onOpenConsole={onOpenConsole} onFix={onFix} onEnvironment={onEnvironment} />
@@ -63,7 +63,7 @@ export const ProductionOverviewPanel = ({ overview, error, onRetry, stage, hasCh
                 onOpen={onOpenDeployment} onRedeploy={onRedeploy} />
             </div>
           </> : null}
-        </>}
+        </>}</Pending>
       </div>
     </div>
   );

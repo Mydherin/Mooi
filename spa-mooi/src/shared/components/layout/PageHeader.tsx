@@ -54,7 +54,8 @@ export const PageHeader = ({ title, subtitle, eyebrow, back, status, leading, ac
     return () => setCompact(false);
   }, [bar, compact, setCompact]);
 
-  const rowClass = 'sticky top-(--bar-height) z-header min-w-0 border-b border-line bg-frosted px-gutter py-2 lg:static lg:border-transparent lg:bg-transparent lg:backdrop-filter-none';
+  // `top-0`: sticky offsets count from the scroller's padding edge, and `main` already pads the bar's height.
+  const rowClass = 'sticky top-0 z-header min-w-0 border-b border-line bg-frosted px-gutter py-2 lg:static lg:border-transparent lg:bg-transparent lg:backdrop-filter-none';
 
   if (!bar) {
     return (

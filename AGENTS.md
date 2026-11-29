@@ -467,7 +467,8 @@ Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a s
   compositor. Blocks opt in with `data-settle` (shared components already mark headers, section titles, cards, list
   rows, stats, empty, error and alert states); a `data-settle-scope` with no marked block inside settles as one;
   nested blocks ride with their outermost one, so content never also carries its own enter animation; the phone
-  bar's visible contents only fade. In-page tab swaps (`?tab=`) are instant, like a native tab bar. **Indicators**
+  bar's visible contents only fade. Data that lands after the screen settles in the same way where it replaces its
+  wait (`Pending`), joining the screen's cascade or running its own. In-page tab swaps (`?tab=`) are instant, like a native tab bar. **Indicators**
   (segmented thumbs, tab underlines, the active sidebar row) slide between options with `useSlidingIndicator`
   (FLIP on the indicator spring). Overlays animate by `data-state`; sheets follow the finger per frame, fade their
   scrim with the drag and finish a dismissal at the flick's speed.
@@ -481,7 +482,9 @@ Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a s
 - **Data**: `ListGroup` + memoised `ListRow` (≥ 52 px, `swipeActions` always mirrored in a `Menu` or long press;
   never a button in the `trailing` of a clickable row), `Card` (never nested), `Badge`, `StatusDot`, `Stat`
   (`grid grid-cols-2 gap-3 lg:grid-cols-4`), `TruncatedText`, `CompactNumber`. States: `Skeleton`/`Spinner`,
-  `EmptyState`, `ErrorState`/`Alert`; destructive actions through `ConfirmDialog`; draft-holding overlays mount
+  `EmptyState`, `ErrorState`/`Alert`. A first load goes through `Pending`: nothing for a short wait, skeletons in
+  the content's shape only once it is noticeable and then for a minimum time, and the content only when everything
+  it shows (and its order) is known, so nothing flashes or reorders under the eye; destructive actions through `ConfirmDialog`; draft-holding overlays mount
   conditionally with a `key`.
 - **Forms**: `TextField`, `TextArea`, `Switch`, `Checkbox`, `SearchInput`, `SelectField` for labelled pickers,
   always with `type`, `inputMode`, `enterKeyHint` and `autoComplete`; errors under the field, form failures in

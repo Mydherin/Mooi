@@ -10,6 +10,7 @@ import { CompactNumber } from '@/shared/components/data-display/CompactNumber';
 import { Stat } from '@/shared/components/data-display/Stat';
 import { EmptyState } from '@/shared/components/feedback/EmptyState';
 import { ErrorState } from '@/shared/components/feedback/ErrorState';
+import { Pending } from '@/shared/components/feedback/Pending';
 import { Skeleton } from '@/shared/components/feedback/Skeleton';
 import { Page } from '@/shared/components/layout/Page';
 import { PageHeader } from '@/shared/components/layout/PageHeader';
@@ -79,9 +80,8 @@ export const TodosPage = () => {
 
         {error ? <ErrorState description={error} onRetry={reload} /> : null}
 
-        {(status === 'loading' || status === 'idle') && projects.length === 0 ? (
-          <div aria-busy className="flex flex-col gap-3">{[0, 1, 2].map((item) => <Skeleton key={item} className="h-16 rounded-card" />)}</div>
-        ) : projects.length === 0 ? (
+        <Pending pending={(status === 'loading' || status === 'idle') && projects.length === 0}
+          placeholder={<div className="flex flex-col gap-3">{[0, 1, 2].map((item) => <Skeleton key={item} className="h-16 rounded-card" />)}</div>}>{() => projects.length === 0 ? (
           !error && <EmptyState icon={FolderGit2} title="No projects yet" description="Add a project to your workspace to plan its work here." />
         ) : visibleProjects.length === 0 ? (
           <EmptyState icon={FolderGit2} title="No projects selected" description="Choose projects from the Projects dropdown to see their to-dos." />
@@ -92,7 +92,7 @@ export const TodosPage = () => {
                 expanded={expanded.has(project.id)} onToggle={() => toggle(project.id)} />
             ))}
           </ul>
-        )}
+        )}</Pending>
       </PageSection>
     </Page>
   );
