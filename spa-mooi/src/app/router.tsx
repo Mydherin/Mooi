@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet,
 import { installNavigationGuards } from '@/app/navigation/installNavigationGuards';
 import { installScreenSettle } from '@/app/navigation/installScreenSettle';
 import { parseSearch, stringifySearch } from '@/app/navigation/search';
+import { ScreenError } from '@/app/ScreenError';
 import { ROUTES } from '@/app/routes';
 import { AppLayout } from '@/layouts/app/AppLayout';
 import type { AppSearch } from '@/shared/router/AppLink';
@@ -10,11 +11,6 @@ import { ProtectedRoute } from '@/shared/router/ProtectedRoute';
 import { RoleRoute } from '@/shared/router/RoleRoute';
 import type { BackLink } from '@/shared/types/BackLink';
 
-/**
- * Every screen is its own chunk, loaded before the router renders it: the current screen stays on
- * screen until the next one is ready (never a blank frame), links preload theirs on intent (touch
- * start, hover) and the shell warms the rest up while idle (`warmUpRoutes`).
- */
 const rootRoute = createRootRoute({
   // One flat query string for every screen (`?tab=files`): each screen reads only the keys it owns.
   validateSearch: (search: Record<string, unknown>): AppSearch => search as AppSearch,
@@ -35,6 +31,11 @@ const adminOnlyRoute = createRoute({ getParentRoute: () => shellRoute, id: 'admi
 const immersive = { immersive: true };
 const inShell = () => shellRoute;
 
+/**
+ * Every screen is its own chunk, loaded before the router renders it: the current screen stays on
+ * screen until the next one is ready (never a blank frame), links preload theirs on intent (touch
+ * start, hover) and the shell warms the rest up while idle (`warmUpRoutes`).
+ */
 const routeTree = rootRoute.addChildren([
   guestRoute.addChildren([
     createRoute({ getParentRoute: () => guestRoute, path: ROUTES.login, component: lazyRouteComponent(() => import('@/pages/LoginPage'), 'LoginPage') }),
@@ -69,6 +70,7 @@ export const router = createRouter({
   stringifySearch,
   defaultPreload: 'intent',
   defaultStructuralSharing: true,
+  defaultErrorComponent: ScreenError,
   // Screens scroll inside the shell's `main`, not the window: a new screen starts at its top, Back
   // and Forward return to where each history entry was left (across reloads of the tab), and
   // same-screen updates (a tab in the query string) navigate with `resetScroll: false`.

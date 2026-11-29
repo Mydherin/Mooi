@@ -102,7 +102,9 @@ export const settleScreen = ({ page, bar }: ScreenRegions): void => {
   stopLate?.();
   if (!page || reducedMotion() || typeof HTMLElement.prototype.animate !== 'function') return;
 
-  if (bar) for (const child of bar.children) fade(child);
+  // A hidden child (the compact title before the large one scrolls away) stays hidden: a running
+  // fade would override its opacity and flash it.
+  if (bar) for (const child of bar.children) if (getComputedStyle(child).opacity !== '0') fade(child);
 
   const bottom = window.innerHeight;
   const seen = new WeakSet<HTMLElement>();

@@ -15,7 +15,7 @@ interface EmptyStateProps {
 
 /** Nothing here yet: what this place is for, and the way to fill it. */
 export const EmptyState = ({ icon: Icon, title, description, children, bare = false, className }: EmptyStateProps) => (
-  <div data-settle className={cn('relative flex animate-fade-up flex-col items-center justify-center overflow-hidden px-6 py-12 text-center sm:py-16',
+  <div data-settle className={cn('relative flex flex-col items-center justify-center overflow-hidden px-6 py-12 text-center sm:py-16',
     !bare && 'rounded-card border border-dashed border-line-strong bg-surface', className)}>
     {bare ? null : <div aria-hidden className="pointer-events-none absolute inset-0 bg-dot-grid [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />}
     <span className="relative flex size-12 items-center justify-center rounded-xl border border-line bg-surface text-ink-muted shadow-raised">

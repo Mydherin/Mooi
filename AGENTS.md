@@ -14,10 +14,6 @@ for the whole platform described here, and never build something that blocks or 
   guidelines* (architecture, code, deployment channels, testing). *Current work*, present only while
   long-running work is under way, points to it.
 
-# In-progress work
-
-- docs/progress/2026-11-28-spa-router-settle-refactor.md: SPA migrated to TanStack Router with settle-in cascade instead of page transitions; E2E Playwright testing, AGENTS.md update and report pending. Interrupted task, temporary: read that file first and continue from it without re-exploring; once the task is complete, delete the file and this line (and this section when it is empty) in the same change, before reporting the task done.
-
 ## Keeping this file current (mandatory)
 
 User requests are what evolve Mooi, so every request also maintains this file, in the same change:
@@ -400,7 +396,7 @@ single page applications, `mic-` for microservices.
 
 | Artefact | Stack | Responsibility |
 | --- | --- | --- |
-| `spa-mooi` | React, TypeScript, Vite, Tailwind, Zustand; served by nginx | The PWA. Its nginx also routes `/api/mooi`, `/api/sessions` and `/api/stt` to the services. |
+| `spa-mooi` | React, TypeScript, Vite, TanStack Router, Tailwind, Zustand; served by nginx | The PWA. Its nginx also routes `/api/mooi`, `/api/sessions` and `/api/stt` to the services. |
 | `mic-mooi` | Java, Spring Boot, JPA, Liquibase, PostgreSQL | Core: identity and auth, projects, GitHub, provider accounts and token renewal, encrypted variables, production, releases, backups, factory state, to-dos, recipes, admin. Owns the database. |
 | `mic-sessions` | Python, FastAPI, Claude Agent SDK / Claude CLI, Codex SDK | Agents: workspaces and clones, agent runtimes and adapters, traces, dev deployments on the host Docker engine, previews, browser testing (Playwright MCP), factory orchestration, and the platform API that agents call. Talks to `mic-mooi` with a service token. |
 | `mic-speech` | Python, FastAPI, WebSockets, local NeMo-Speech.cpp engine | Dictation: speech-to-text streamed over WebSockets, with the model resident in a supervised local engine. |
@@ -441,16 +437,19 @@ Applies to every service and language. Existing code that breaks a rule is fixed
 
 Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a shared API keeps it current.
 
-- **Layout**: `app/` (router with one lazy chunk per screen in `app/screens`, warmed up while idle so no tap waits
-  on the network; screen changes commit synchronously, outside React transitions; navigation guards), `layouts/app/` (the
+- **Layout**: `app/` (TanStack Router with a code-based route tree in `app/router.tsx`: one lazy chunk per
+  screen, preloaded on intent and warmed up while idle so no tap waits on the network; a route error renders
+  `ScreenError` in place of the screen only; typed links built with `linkOptions` in `app/paths` as `AppLink`;
+  one flat string query (`app/navigation/search`); navigation guards), `layouts/app/` (the
   **persistent shell**, mounted once and never moved by a screen change: desktop sidebar and breadcrumb top bar;
   phone page bar and tab bar with Projects, Sessions, To-dos, Deployments and a More sheet),
   `shared/components/{actions,brand,data-display,feedback,forms,layout,navigation,overlays}`, `shared/gestures`,
-  `shared/hooks`, `features/<name>/`. Screens never draw their own bars: `PageHeader` fills the shell's phone bar
-  through `PageChrome` (back, compact title, actions) and reports its large title's collapse to `pageChromeStore`.
-  `main` is the only page scroller (no sideways scroll, scroll restored per history entry, never left with a
-  `transform`, `filter` or `will-change`); immersive routes (`handle: { immersive: true }`: session, deployment,
-  backup) own their header.
+  `shared/hooks`, `shared/motion`, `features/<name>/`. Screens never draw their own bars: `PageHeader` fills the
+  shell's phone bar through `PageChrome` (back, compact title, actions) and reports its large title's collapse to
+  `pageChromeStore`. `main` (`data-scroll-restoration-id="page"`) is the only page scroller: no sideways scroll,
+  the router restores its scroll per history entry and starts new screens at the top, same-screen query changes
+  keep it (`resetScroll: false`), and it is never left with a `transform`, `filter` or `will-change`. Immersive
+  routes (`staticData: { immersive: true }`: session, deployment, backup) own their header.
 - **Tokens only** (`styles/`), never raw values: surfaces `canvas|surface|surface-2|surface-3`, text
   `ink|ink-muted|ink-subtle`, status tones with `-soft`/`-dot`, `bg-frosted` bars; text styles `text-display`
   (brand hero only), `text-large-title`, `title`, `headline`, `body`, `callout`, `footnote`, `caption`, `mono`,
@@ -459,19 +458,19 @@ Paths relative to `spa-mooi/src`. Every screen follows this, and a change to a s
   `hover-device:` (wraps every hover style), `touch:`. Viewport `h-app`, `--safe-*`, `--tab-bar-space`; never
   `100vh`.
 - **Motion**: transform and opacity only, token durations and easings (`ease-sheet`, `ease-spring`,
-  `ease-indicator`…), global `prefers-reduced-motion` handling; enter animations fill `backwards`, never
-  `forwards`/`both`, so nothing stays on fixed or sticky ancestors. State changes use Tailwind in the component;
-  keyframes, view transitions and tokens live in `styles/`. **Switches are instant**: changing section (tab bar,
-  More sheet, sidebar links carry `sectionSwitchState`; same-depth paths too) or in-page tab swaps the content at
-  once, like a native tab bar; only the frame's own state changes (active colour, bar material, compact title).
-  **Pushes and pops** run in view transitions where only the content panel moves, by path depth
-  (`app/navigation/navigationDirection`): on phones a deeper screen slides over and Back reverses it, desktop uses
-  a short directional fade, a fade fallback covers browsers without the API, and taps pass through. The phone
-  bars keep their own layers and stay put (the page bar cross-fades its contents). **Indicators** (segmented
-  thumbs, tab underlines, the active sidebar row) slide between options with `useSlidingIndicator` (FLIP on the
-  indicator spring). **First load** only: the first `Page` rises once under the still shell
-  (`data-enter="app"`). Overlays animate by `data-state`; sheets follow the finger per frame, fade their scrim
-  with the drag and finish a dismissal at the flick's speed.
+  `ease-indicator`, `ease-settle`…), global `prefers-reduced-motion` handling; enter animations fill `backwards`,
+  never `forwards`/`both`, so nothing stays on the element once they end. State changes use Tailwind in the
+  component; keyframes and tokens live in `styles/`. **No page transitions**: every screen change swaps the content
+  at once under the still shell, and the new screen's blocks **settle in** (`shared/motion/settle`, run by
+  `app/navigation/installScreenSettle` once scroll is restored, before paint): top to bottom with a short stagger,
+  a few pixels of travel on `--ease-settle`, about half a second in all, only what is in view, Web Animations on the
+  compositor. Blocks opt in with `data-settle` (shared components already mark headers, section titles, cards, list
+  rows, stats, empty, error and alert states); a `data-settle-scope` with no marked block inside settles as one;
+  nested blocks ride with their outermost one, so content never also carries its own enter animation; the phone
+  bar's visible contents only fade. In-page tab swaps (`?tab=`) are instant, like a native tab bar. **Indicators**
+  (segmented thumbs, tab underlines, the active sidebar row) slide between options with `useSlidingIndicator`
+  (FLIP on the indicator spring). Overlays animate by `data-state`; sheets follow the finger per frame, fade their
+  scrim with the drag and finish a dismissal at the flick's speed.
 - **Overlays** only through `Dialog`, `Sheet` (optional `medium`/`large` detents, only for long content; a focused text field expands it to `large`),
   `Menu`, `Popover`, `Select`/`SelectField`, `Tooltip`, `ConfirmDialog` and `toast()`; never hand-made
   dropdowns, own portals or native `<select>`. They share one stack: the topmost handles Escape, outside

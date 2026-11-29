@@ -55,7 +55,7 @@ export const TodosUnsupported = ({ list, kept, onCleanUp, onKeep }: TodosUnsuppo
   const hidden = list.issues.length - SHOWN_ISSUES;
 
   return (
-    <Card className="flex animate-fade-up flex-col gap-5 p-5 sm:p-6">
+    <Card className="flex flex-col gap-5 p-5 sm:p-6">
       <div className="flex items-start gap-4">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning">
           <FileWarning className="size-5" />

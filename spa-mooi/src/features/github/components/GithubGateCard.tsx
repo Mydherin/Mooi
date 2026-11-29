@@ -19,7 +19,7 @@ export const GithubGateCard = ({ title, description }: GithubGateCardProps) => {
   const { status, error, connect } = useGithubConnection();
 
   return (
-    <section className="relative flex animate-fade-up flex-col items-center overflow-hidden rounded-card border border-line bg-surface px-5 py-10 text-center shadow-card sm:px-10 sm:py-14">
+    <section data-settle className="relative flex flex-col items-center overflow-hidden rounded-card border border-line bg-surface px-5 py-10 text-center shadow-card sm:px-10 sm:py-14">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-dot-grid [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
       <span className="relative flex size-14 items-center justify-center rounded-panel bg-contrast text-contrast-ink shadow-raised">
         <GithubMark className="size-7" />
