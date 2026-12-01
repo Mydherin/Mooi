@@ -1,5 +1,6 @@
 # TODOs
 
+- [ ] Radix y Vaul
 - [ ] Motion
 - [ ] Tanstsck query
 - [ ] Navegación mal con tan stack router
