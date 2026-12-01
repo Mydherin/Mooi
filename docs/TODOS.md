@@ -1,6 +1,7 @@
 # TODOs
 
 - [ ] Full power agent
+- [ ] Subagentes
 - [ ] Ver correctamente las sesiones hijas
 - [ ] When you ask the chat for something and chat makes a deterministic deployment in dev session, the deployment set up message appears, and it should not appers cause that message is always when you are setting up the deployment with the agent from fisrt time (triggered from chat or from button)
 - [ ] Radix y Vaul
@@ -8,7 +9,6 @@
 - [ ] Navegación mal con tan stack router
 - [/] Doble aparición del elemento cuando se abre el keyboard como en la sesión, ya se hizo algo previamente así q tener en cuenta
 - [ ] Splash screen, vite pwa y local first con tanstsck query
-- [ ] Subagentes
 - [ ] Micrófono Pausa y evitar borrado en movil
 - [ ] Cuadro de texto menor en chat tras movimientos
 - [ ] Reordenar en mi projects view
