@@ -1,5 +1,6 @@
 # TODOs
 
+- [ ] Continuar correctamente y directamente en hijas
 - [ ] Full power agent
 - [ ] Subagentes
 - [ ] Ver correctamente las sesiones hijas
