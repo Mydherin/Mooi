@@ -2,7 +2,6 @@
 
 - [ ] Radix y Vaul
 - [ ] Motion
-- [ ] Tanstsck query
 - [ ] Navegación mal con tan stack router
 - [/] Doble aparición del elemento cuando se abre el keyboard como en la sesión, ya se hizo algo previamente así q tener en cuenta
 - [ ] Splash screen, vite pwa y local first con tanstsck query
