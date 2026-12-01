@@ -1,5 +1,6 @@
 # TODOs
 
+- [ ] Vista mobile correcta
 - [ ] Continuar correctamente y directamente en hijas
 - [ ] Full power agent
 - [ ] Subagentes
