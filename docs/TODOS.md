@@ -21,7 +21,6 @@
 - [ ] Esquinas blancas en favicon
 - [ ] So times when I make production deployment it says fetching but it do not show more logs until I reload
 - [ ] The user admin dialog sucks in mobile since dialog allow scrolling with no sense and actions buttons are together
-- [ ] Mejorar stt con Go (AllForOne)
 - [ ] Say how diff commits from main to previous release
 - [ ] Apply dnd in todos list with better pattern, about grabbing 1.5 secs in any place to enable in the row
 - [x] Adjust at ui ux level properly the session context and 5 hour limit
